@@ -2,20 +2,26 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
-  <title>عمو صابر؛ حقوقمو نگه دار! | صبارسانه</title>
+  <title>عمو صابر؛ حقوقمو نگه دار! | صبا رسانه</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-top: #0f766e;
-      --bg-bottom: #0b2e33;
-      --card: rgba(255, 255, 255, 0.96);
-      --ink: #0f172a;
-      --muted: #475569;
+      --bg-1: #0b132b;
+      --bg-2: #1c2541;
+      --card: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #f59e0b;
-      --accent-dark: #b45309;
-      --touch-bg: rgba(15, 23, 42, 0.88);
+      --accent-2: #14b8a6;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -30,649 +36,714 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
-      font-family: Vazirmatn, "Tahoma", "IRANSans", system-ui, sans-serif;
-      color: var(--ink);
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      color: var(--text);
     }
 
     .app {
       position: relative;
       width: 100%;
-      height: 100dvh;
-      max-width: 980px;
-      margin: 0 auto;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+      align-items: center;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 10px);
       gap: 8px;
     }
 
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr) auto;
-      gap: 6px;
+    .topbar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.75);
-      border: 2px solid rgba(255, 255, 255, 0.18);
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
       border-radius: 16px;
-      padding: 8px 10px;
-      color: #fff;
-      font-size: clamp(14px, 3.6vw, 19px);
-      font-weight: 800;
-      z-index: 5;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+      z-index: 20;
+      flex-wrap: wrap;
     }
 
-    .hud-box {
-      text-align: center;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: clamp(13px, 2vw, 17px);
       line-height: 1.2;
       white-space: nowrap;
     }
 
-    .hud-box span {
-      display: block;
+    .brand-sub {
       font-size: 11px;
-      opacity: 0.82;
-      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
-    .hud-btn {
-      border: 0;
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
       border-radius: 12px;
-      padding: 10px 12px;
-      min-height: 46px;
-      background: #f8fafc;
-      color: #0f172a;
+      padding: 7px 10px;
       font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.primary {
+      background: linear-gradient(135deg, #14b8a6, #0f766e);
+      border-color: transparent;
     }
 
     .stage-wrap {
       position: relative;
+      width: 100%;
+      max-width: 1040px;
       flex: 1;
-      min-height: 0;
+      min-height: 240px;
       border-radius: 22px;
       overflow: hidden;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-      background: #7dd3fc;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      background: #0f172a;
     }
 
-    canvas#gameCanvas {
-      display: block;
+    canvas {
       width: 100%;
       height: 100%;
+      display: block;
       touch-action: none;
     }
 
     .rotate-banner {
       position: absolute;
       top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 12;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.9);
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+      max-width: calc(100% - 20px);
+    }
+
+    .rotate-banner button {
+      border: none;
+      background: rgba(255,255,255,0.14);
       color: #fff;
-      border: 1.5px solid rgba(253, 224, 71, 0.75);
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    }
-
-    .rotate-banner.hidden {
-      display: none;
-    }
-
-    .rotate-close {
-      border: 0;
-      border-radius: 10px;
-      background: #f59e0b;
-      color: #0f172a;
+      border-radius: 999px;
+      padding: 2px 8px;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 6px 10px;
+      font-size: 11px;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    /* چپ: سر خوردن | راست: پرش */
-    .controls {
-      direction: ltr;
+    .touch-controls {
+      width: 100%;
+      max-width: 1040px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      z-index: 6;
+      z-index: 15;
     }
 
     .pad-btn {
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      border-radius: 20px;
-      min-height: 76px;
-      padding: 12px 16px;
-      background: var(--touch-bg);
-      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 16px;
       font-family: inherit;
-      font-size: clamp(20px, 5.2vw, 26px);
+      font-size: 16px;
       font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.08s ease, filter 0.12s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      touch-action: none;
-      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
-      transition: transform 0.06s ease, background 0.12s ease;
+      gap: 8px;
+      touch-action: manipulation;
     }
 
-    .pad-btn.active {
-      transform: translateY(4px);
-      background: var(--accent);
-      color: #0f172a;
+    .pad-btn.slide {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
     }
 
-    .pad-btn.jump { border-color: #fde047; }
-    .pad-btn.slide { border-color: #7dd3fc; }
+    .pad-btn.jump {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .pad-btn:active, .pad-btn.active {
+      transform: scale(0.97);
+      filter: brightness(1.12);
+    }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(5px);
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
-      z-index: 20;
+      z-index: 30;
+      overflow-y: auto;
     }
-
-    .overlay.hidden { display: none; }
 
     .card {
       width: 100%;
-      max-width: 520px;
-      max-height: 94%;
-      overflow-y: auto;
+      max-width: 540px;
       background: var(--card);
+      border: 1px solid var(--card-border);
       border-radius: 24px;
-      padding: 20px 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      max-height: 92%;
+      overflow-y: auto;
     }
 
-    .brand-top {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1.5px solid #f59e0b;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 5px 12px;
       border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     h1 {
-      margin: 4px 0;
-      font-size: clamp(28px, 7vw, 38px);
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4vw, 30px);
       font-weight: 900;
-      color: #0f172a;
     }
 
-    .subtitle {
-      margin: 0 0 12px;
-      font-size: 18px;
-      font-weight: 700;
-      color: #0f766e;
-    }
-
-    .tg-bar {
-      display: none;
-      margin-bottom: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #eff6ff;
-      border: 1.5px solid #3b82f6;
-      color: #0f172a;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: right;
-      line-height: 1.6;
-    }
-
-    .tg-bar.show { display: block; }
-
-    .tg-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .tg-btn {
-      flex: 1;
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .tg-btn.open { background: #0284c7; color: #fff; }
-    .tg-btn.copy { background: #e2e8f0; color: #0f172a; }
-
-    .btn-primary {
-      width: 100%;
-      border: 0;
-      border-radius: 18px;
-      padding: 16px;
-      font-family: inherit;
-      font-size: 24px;
-      font-weight: 900;
-      background: linear-gradient(180deg, #fbbf24, var(--accent));
-      color: #0f172a;
-      box-shadow: 0 6px 0 var(--accent-dark);
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .btn-sec {
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 8px;
-      background: #fff;
-      color: #0f172a;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .help-box {
-      text-align: right;
-      background: #f1f5f9;
-      border-radius: 16px;
-      padding: 14px;
-      margin: 10px 0 14px;
-      font-size: 16px;
-      line-height: 1.75;
-    }
-
-    .footer-brand {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-      font-size: 15px;
+    .lead {
+      margin: 0 0 14px;
       color: var(--muted);
+      font-size: 13.5px;
       line-height: 1.7;
     }
 
-    .footer-brand a {
-      color: #0f766e;
-      font-weight: 800;
-      text-decoration: none;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: right;
     }
 
-    .ltr-handle {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-weight: 800;
-    }
-
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
+    .mini-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      font-size: 17px;
-      font-weight: 800;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.55;
     }
 
-    .stats-grid {
+    .mini-box strong {
+      display: block;
+      color: #fde68a;
+      margin-bottom: 2px;
+      font-size: 12.5px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 0.12s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .btn.teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .btn.share { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+
+    .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin: 12px 0;
     }
 
-    .stat-card {
-      background: #f1f5f9;
+    .stat {
+      background: rgba(255, 255, 255, 0.07);
       border-radius: 14px;
       padding: 10px;
-      font-size: 15px;
     }
 
-    .stat-card strong {
-      display: block;
-      font-size: 23px;
-      color: #0f766e;
+    .stat .val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fbbf24;
     }
 
-    @media (min-width: 768px) {
-      .pad-btn {
-        min-height: 68px;
-        font-size: 22px;
-      }
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 55%;
+      accent-color: #f59e0b;
+    }
+
+    .credit-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .credit-box a {
+      color: #5eead4;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .ltr-handle {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(45, 212, 191, 0.5);
+      color: #ccfbf1;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    .share-fallback {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .share-fallback input {
+      flex: 1;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(2,6,23,0.8);
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    @media (max-width: 640px) {
+      .brand-sub { display: none; }
+      .pad-btn { padding: 12px 10px; font-size: 15px; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="hud">
-      <div class="hud-box"><span>امتیاز</span><div id="hudScore">0</div></div>
-      <div class="hud-box"><span>سکه</span><div id="hudCoins">0</div></div>
-      <div class="hud-box"><span>جان</span><div id="hudLives">❤️❤️❤️</div></div>
-      <div class="hud-box"><span>زمان</span><div id="hudTime">0s</div></div>
-      <button class="hud-btn" id="pauseBtn" type="button">⏸ مکث</button>
-    </div>
-
-    <div class="stage-wrap">
-      <div class="rotate-banner hidden" id="rotateBanner">
-        <span>🔄 برای دید بیشتر و زمان واکنش راحت‌تر، گوشی را افقی بچرخانید (در حالت عمودی هم فعال است).</span>
-        <button class="rotate-close" id="closeRotateBtn" type="button">باشه</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">👴</div>
+        <div>
+          <div class="brand-title">عمو صابر؛ حقوقمو نگه دار!</div>
+          <div class="brand-sub">صبا رسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
+        </div>
       </div>
 
+      <div class="hud">
+        <div class="pill">⭐ <span id="hudScore">0</span></div>
+        <div class="pill">🪙 <span id="hudCoins">0</span></div>
+        <div class="pill" id="hudLives">❤️❤️❤️</div>
+        <div class="pill">⏱️ <span id="hudTime">0s</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="icon-btn" id="btnAudio" title="تنظیمات صدا">🔊</button>
+        <button class="icon-btn" id="btnHelp" title="راهنما">❓</button>
+        <button class="icon-btn primary" id="btnShare" title="اشتراک‌گذاری">📤</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas"></canvas>
+      <div class="rotate-banner hidden" id="rotateBanner">
+        <span>📱 برای میدان دید بیشتر، گوشی را افقی بچرخانید</span>
+        <button id="closeRotateBtn" type="button">باشه</button>
+      </div>
 
       <div class="overlay" id="startOverlay">
         <div class="card">
-          <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
-          <h1>عمو صابر</h1>
-          <p class="subtitle">حقوقمو نگه دار! — ۳۰ ثانیه بخند، رکورد بزن!</p>
-
-          <div class="tg-bar" id="tgBar">
-            <div>📱 در مرورگر داخلی تلگرام هستید؛ برای روان‌تر شدن صدا و لمس، در مرورگر گوشی باز کنید و تیک <em>Desktop site</em> را خاموش نگه دارید.</div>
-            <div class="tg-actions">
-              <button class="tg-btn open" id="openExtBrowserBtn" type="button">🌐 باز کردن در مرورگر</button>
-              <button class="tg-btn copy" id="copyGameLinkBtn" type="button">📋 کپی لینک</button>
-            </div>
+          <div class="badge">🎮 نسخه ویژه موبایل و دسکتاپ • صبا رسانه</div>
+          <h1>عمو صابر؛ حقوقمو نگه دار!</h1>
+          <p class="lead">
+            از روی قبض‌ها و هزینه‌های کمرشکن بپر، زیر مانع‌های بلند سر بخور و سکه‌های حقوق را جمع کن!
+          </p>
+          <div class="grid-2">
+            <div class="mini-box"><strong>⬆️ پرش</strong>دکمه راست، لمس نیمه راست، W یا Space</div>
+            <div class="mini-box"><strong>⬇️ سر خوردن</strong>دکمه چپ، لمس نیمه چپ، S یا ↓</div>
+            <div class="mini-box"><strong>🛡️ قدرت‌ها</strong>سپر، آهنربا و کفش پرش ویژه</div>
+            <div class="mini-box"><strong>🏆 رکورد</strong>بهترین امتیاز شما خودکار ذخیره می‌شود</div>
           </div>
-
-          <button class="btn-primary" id="startBtn" type="button">بزن بریم! 🚀</button>
           <div class="btn-row">
-            <button class="btn-sec" id="openHelpBtn" type="button">📘 راهنما</button>
-            <button class="btn-sec" id="openRecordBtn" type="button">🏆 رکورد من</button>
-            <button class="btn-sec" id="openAudioBtn" type="button">🔊 صدا</button>
+            <button class="btn primary" id="btnStart">شروع بازی</button>
+            <button class="btn teal" id="btnOpenHelp">راهنمای کامل</button>
           </div>
-          <div class="help-box">
-            <strong>کنترل سریع و واضح:</strong><br />
-            • <strong>موبایل:</strong> چپ: سر خوردن ⬇️ | راست: پرش ⬆️ (یا لمس مستقیم صفحه).<br />
-            • <strong>کامپیوتر:</strong> کلیدهای <strong>↑ / ↓</strong> یا <strong>← / →</strong> و <strong>Space</strong>.
-          </div>
-          <div class="footer-brand">
-            تهیه‌کننده: کانال تلگرامی صبارسانه (<span class="ltr-handle">@saba_rasanehh</span>)<br />
-            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">عضویت در صبارسانه</a>
+          <div class="credit-box">
+            تهیه‌کننده: کانال تلگرامی صبا رسانه (<span class="ltr-handle">@saba_rasanehh</span>)<br />
+            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">عضویت در صبا رسانه</a>
           </div>
         </div>
       </div>
 
       <div class="overlay hidden" id="helpOverlay">
         <div class="card">
-          <h2>راهنمای سریع عمو صابر</h2>
-          <div class="help-box">
-            • با پرش (راست ⬆️) از روی قبض‌ها و سبد خرید عبور کنید.<br />
-            • با سر خوردن (چپ ⬇️) زیر تورم و تابلوهای بلند رد شوید.<br />
-            • هر سکه ۱۰ امتیاز و هر ۵ سکه ۵۰ امتیاز جایزه دارد.<br />
-            • قدرت‌ها: 🧲 آهنربا، 🛡️ سپر طلایی، 👟 کفش پرشی.<br />
-            • در حالت عمودی گوشی، سرعت و فاصله موانع به‌طور خودکار متعادل می‌شوند.
+          <div class="badge">📖 راهنمای بازی</div>
+          <h1>چطور رکورد بزنی؟</h1>
+          <p class="lead">
+            • روی موانع کوتاه مثل <strong>قبض</strong> و <strong>تورم</strong> بپر.<br />
+            • زیر موانع بلند مثل <strong>اجاره</strong> و <strong>اقساط</strong> سر بخور.<br />
+            • با <strong>سپر 🛡️</strong> یک برخورد خنثی می‌شود و با <strong>آهنربا 🧲</strong> سکه‌ها جذب می‌شوند.
+          </p>
+          <div class="btn-row">
+            <button class="btn primary" id="btnCloseHelp">فهمیدم</button>
           </div>
-          <button class="btn-primary" id="closeHelpBtn" type="button">فهمیدم!</button>
         </div>
       </div>
 
       <div class="overlay hidden" id="audioOverlay">
         <div class="card">
-          <h2>تنظیمات صدا</h2>
-          <div class="toggle-row">
+          <div class="badge">🔊 تنظیمات صدا</div>
+          <h1>صدا و موسیقی</h1>
+          <div class="audio-row">
             <span>موسیقی پس‌زمینه</span>
-            <button class="hud-btn" id="toggleMusicBtn" type="button">روشن</button>
+            <input type="range" id="bgmVol" min="0" max="100" value="35" />
           </div>
-          <div class="toggle-row">
-            <span>افکت‌های صوتی</span>
-            <button class="hud-btn" id="toggleSfxBtn" type="button">روشن</button>
+          <div class="audio-row">
+            <span>افکت‌های بازی</span>
+            <input type="range" id="sfxVol" min="0" max="100" value="70" />
           </div>
-          <div class="toggle-row">
-            <span>تست فوری صدا</span>
-            <button class="hud-btn" id="testAudioBtn" type="button">🔔 پخش تست</button>
+          <div class="btn-row">
+            <button class="btn teal" id="btnMuteToggle">قطع / وصل صدا</button>
+            <button class="btn primary" id="btnCloseAudio">ذخیره</button>
           </div>
-          <button class="btn-primary" id="closeAudioBtn" type="button">بازگشت</button>
         </div>
       </div>
 
       <div class="overlay hidden" id="endOverlay">
         <div class="card">
-          <div class="brand-top" id="endBadge">پایان دور</div>
-          <h2 id="endTitle">عمو صابر!</h2>
-          <p class="subtitle" id="endJoke"></p>
-          <div class="stats-grid">
-            <div class="stat-card"><span>امتیاز</span><strong id="endScore">0</strong></div>
-            <div class="stat-card"><span>سکه</span><strong id="endCoins">0</strong></div>
-            <div class="stat-card"><span>بهترین</span><strong id="endBest">0</strong></div>
+          <div class="badge" id="endBadge">پایان دور</div>
+          <h1 id="endTitle">خسته نباشی عمو صابر!</h1>
+          <p class="lead" id="endJoke">حقوق رو خوب نگه داشتی!</p>
+          <div class="stats">
+            <div class="stat"><div class="val" id="endScore">0</div><div class="lbl">امتیاز</div></div>
+            <div class="stat"><div class="val" id="endCoins">0</div><div class="lbl">سکه</div></div>
+            <div class="stat"><div class="val" id="endBest">0</div><div class="lbl">رکورد</div></div>
           </div>
-          <button class="btn-primary" id="retryBtn" type="button">دوباره بازی کن 🔁</button>
           <div class="btn-row">
-            <button class="btn-sec" id="shareBtn" type="button">📤 اشتراک</button>
-            <button class="btn-sec" id="homeBtn" type="button">🏠 صفحه اصلی</button>
-            <button class="btn-sec" id="endAudioBtn" type="button">🔊 صدا</button>
+            <button class="btn primary" id="btnRetry">بازی دوباره</button>
+            <button class="btn share" id="btnShareEnd">اشتراک‌گذاری رکورد</button>
           </div>
-          <div class="footer-brand">
-            تهیه‌کننده: صبارسانه (<span class="ltr-handle">@saba_rasanehh</span>) •
+          <div class="share-fallback hidden" id="shareFallback">
+            <input type="text" id="shareLinkInput" readonly />
+            <button class="btn teal" id="btnCopyInput">کپی</button>
+          </div>
+          <div class="credit-box">
+            تهیه‌کننده: صبا رسانه (<span class="ltr-handle">@saba_rasanehh</span>) •
             <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">t.me/saba_rasanehh</a>
           </div>
         </div>
       </div>
-    </div>
+    </main>
 
-    <div class="controls">
+    <div class="touch-controls">
       <button class="pad-btn slide" id="slideBtn" type="button">⬇️ سر خوردن</button>
       <button class="pad-btn jump" id="jumpBtn" type="button">⬆️ پرش</button>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     (() => {
-      const GAME_URL = 'https://sabaseda.ir/public/baziii/';
-      const STORAGE_KEY = 'amoo_saber_state_v4';
-      const stateStore = (() => {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-        catch (_) { return {}; }
-      })();
-
-      // تشخیص تلگرام و اقدامات مرورگر بیرونی
-      const ua = navigator.userAgent || '';
-      const isTelegram = /Telegram/i.test(ua) || Boolean(window.Telegram && window.Telegram.WebApp);
-      const tgBar = document.getElementById('tgBar');
-      const openExtBrowserBtn = document.getElementById('openExtBrowserBtn');
-      const copyGameLinkBtn = document.getElementById('copyGameLinkBtn');
-      if (tgBar && isTelegram) tgBar.classList.add('show');
-
-      async function copyGameLink() {
-        try {
-          await navigator.clipboard.writeText(GAME_URL);
-          if (copyGameLinkBtn) copyGameLinkBtn.textContent = '✅ کپی شد';
-        } catch (_) {
-          const inp = document.createElement('input');
-          inp.value = GAME_URL;
-          document.body.appendChild(inp);
-          inp.select();
-          document.execCommand('copy');
-          inp.remove();
-          if (copyGameLinkBtn) copyGameLinkBtn.textContent = '✅ کپی شد';
-        }
-      }
-
-      if (copyGameLinkBtn) copyGameLinkBtn.addEventListener('click', copyGameLink);
-      if (openExtBrowserBtn) {
-        openExtBrowserBtn.addEventListener('click', async () => {
-          await copyGameLink();
-          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === 'function') {
-            window.Telegram.WebApp.openLink(GAME_URL, { try_instant_view: false });
-            return;
-          }
-          const win = window.open(GAME_URL, '_blank', 'noopener,noreferrer');
-          if (!win) {
-            alert('لینک بازی کپی شد. از منوی سه‌نقطه تلگرام Open in Browser را بزنید یا لینک را در Chrome جایگذاری کنید.');
-          }
-        });
-      }
-
-      const AudioEngine = {
-        ctx: null,
-        master: null,
-        music: stateStore.music ?? true,
-        sfx: stateStore.sfx ?? true,
-        bgmTimer: null,
-        step: 0,
-        async unlock() {
-          try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            if (!this.ctx) {
-              this.ctx = new Ctx();
-              this.master = this.ctx.createGain();
-              this.master.gain.value = 0.55;
-              this.master.connect(this.ctx.destination);
-            }
-            if (this.ctx.state === 'suspended') await this.ctx.resume();
-            const buf = this.ctx.createBuffer(1, 1, 22050);
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
-            src.connect(this.ctx.destination);
-            src.start(0);
-          } catch (_) {}
-        },
-        tone(freq, dur, type = 'sine', vol = 0.25, slideTo = null) {
-          if (!this.sfx) return;
-          this.unlock().then(() => {
-            if (!this.ctx || this.ctx.state !== 'running') return;
-            try {
-              const now = this.ctx.currentTime;
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = type;
-              osc.frequency.setValueAtTime(freq, now);
-              if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-              gain.gain.setValueAtTime(vol, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-              osc.connect(gain);
-              gain.connect(this.master);
-              osc.start(now);
-              osc.stop(now + dur + 0.02);
-            } catch (_) {}
-          });
-        },
-        play(name) {
-          if (name === 'jump') this.tone(260, 0.14, 'triangle', 0.28, 560);
-          else if (name === 'slide') this.tone(360, 0.11, 'sine', 0.18, 170);
-          else if (name === 'coin') this.tone(920, 0.12, 'sine', 0.24, 1380);
-          else if (name === 'power') this.tone(520, 0.24, 'triangle', 0.26, 1040);
-          else if (name === 'hit') this.tone(210, 0.22, 'sawtooth', 0.26, 80);
-          else if (name === 'start') {
-            this.tone(440, 0.1, 'triangle', 0.22, 554);
-            setTimeout(() => this.tone(659, 0.16, 'triangle', 0.22, 880), 90);
-          } else if (name === 'win') {
-            [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, 0.16, 'triangle', 0.22), i * 100));
-          }
-        },
-        startBgm() {
-          this.stopBgm();
-          if (!this.music) return;
-          const notes = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
-          this.bgmTimer = setInterval(() => {
-            if (!this.music || game.mode !== 'playing') return;
-            this.unlock().then(() => {
-              if (!this.ctx || this.ctx.state !== 'running') return;
-              try {
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const g = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(notes[this.step % notes.length], now);
-                g.gain.setValueAtTime(0.06, now);
-                g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                osc.connect(g);
-                g.connect(this.master);
-                osc.start(now);
-                osc.stop(now + 0.2);
-                this.step++;
-              } catch (_) {}
-            });
-          }, 260);
-        },
-        stopBgm() {
-          if (this.bgmTimer) clearInterval(this.bgmTimer);
-          this.bgmTimer = null;
-        },
-        save() {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-              best: game.best,
-              music: this.music,
-              sfx: this.sfx,
-              rotateDismissed: game.rotateDismissed
-            }));
-          } catch (_) {}
-        }
-      };
+      const GAME_URL = 'https://sabaseda.ir/baziii/amo-saber.html';
+      const STORAGE_KEY = 'amo_saber_save_v1';
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const rotateBanner = document.getElementById('rotateBanner');
+      const toastEl = document.getElementById('toast');
+
       const hudScore = document.getElementById('hudScore');
       const hudCoins = document.getElementById('hudCoins');
       const hudLives = document.getElementById('hudLives');
       const hudTime = document.getElementById('hudTime');
-      const rotateBanner = document.getElementById('rotateBanner');
+
+      const AudioEngine = (() => {
+        let actx = null;
+        let bgmTimer = null;
+        const state = { bgmVol: 0.35, sfxVol: 0.7, muted: false };
+
+        function load() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            if (typeof raw.bgmVol === 'number') state.bgmVol = raw.bgmVol;
+            if (typeof raw.sfxVol === 'number') state.sfxVol = raw.sfxVol;
+            if (typeof raw.muted === 'boolean') state.muted = raw.muted;
+          } catch {}
+        }
+
+        function save(best) {
+          try {
+            const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              ...prev,
+              best: typeof best === 'number' ? best : (prev.best || 0),
+              bgmVol: state.bgmVol,
+              sfxVol: state.sfxVol,
+              muted: state.muted
+            }));
+          } catch {}
+        }
+
+        function unlock() {
+          if (!actx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) actx = new AC();
+          }
+          if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+        }
+
+        function tone(freq, dur, type = 'sine', gainPeak = 0.12, delay = 0) {
+          if (state.muted || !actx || state.sfxVol <= 0) return;
+          const now = actx.currentTime + delay;
+          const osc = actx.createOscillator();
+          const gain = actx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak * state.sfxVol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(actx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        function play(kind) {
+          unlock();
+          if (kind === 'start') {
+            tone(440, 0.11, 'triangle', 0.14, 0);
+            tone(587, 0.14, 'triangle', 0.14, 0.09);
+          } else if (kind === 'jump') {
+            tone(320, 0.12, 'sine', 0.15, 0);
+            tone(540, 0.11, 'sine', 0.12, 0.05);
+          } else if (kind === 'slide') {
+            tone(240, 0.11, 'sawtooth', 0.08, 0);
+          } else if (kind === 'coin') {
+            tone(880, 0.08, 'sine', 0.12, 0);
+            tone(1174, 0.11, 'sine', 0.1, 0.05);
+          } else if (kind === 'power') {
+            tone(523, 0.09, 'triangle', 0.14, 0);
+            tone(784, 0.14, 'triangle', 0.14, 0.07);
+          } else if (kind === 'hit') {
+            tone(190, 0.18, 'sawtooth', 0.18, 0);
+            tone(120, 0.22, 'square', 0.14, 0.08);
+          } else if (kind === 'win') {
+            tone(523, 0.1, 'triangle', 0.15, 0);
+            tone(659, 0.1, 'triangle', 0.15, 0.09);
+            tone(784, 0.18, 'triangle', 0.16, 0.18);
+          }
+        }
+
+        function startBgm() {
+          stopBgm();
+          const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
+          let step = 0;
+          bgmTimer = setInterval(() => {
+            if (state.muted || !actx || state.bgmVol <= 0 || game.mode !== 'playing') return;
+            const now = actx.currentTime;
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[step % notes.length], now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035 * state.bgmVol, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(now);
+            osc.stop(now + 0.28);
+            step++;
+          }, 300);
+        }
+
+        function stopBgm() {
+          if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+          }
+        }
+
+        return { load, save, unlock, play, startBgm, stopBgm, state };
+      })();
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
 
       const OBSTACLES = [
-        { label: 'قبض برق', color: '#facc15', tall: false },
-        { label: 'قبض آب', color: '#38bdf8', tall: false },
-        { label: 'تورم', color: '#fb7185', tall: true },
-        { label: 'نسخه دارو', color: '#a78bfa', tall: false },
-        { label: 'حقوق واریز نشده', color: '#f97316', tall: true },
-        { label: 'سبد خرید', color: '#34d399', tall: false }
+        { label: 'قبض برق', color: '#f87171', tall: false },
+        { label: 'تورم', color: '#fb923c', tall: false },
+        { label: 'گرانی', color: '#facc15', tall: false },
+        { label: 'اجاره', color: '#c084fc', tall: true },
+        { label: 'اقساط', color: '#60a5fa', tall: true }
       ];
 
       const world = {
-        logicalHeight: 420,
-        logicalWidth: 760,
+        logicalHeight: 480,
+        logicalWidth: 720,
         scale: 1,
-        portraitFactor: 1,
-        isPortrait: false
+        isPortrait: false,
+        portraitFactor: 1
       };
+
+      let savedBest = 0;
+      try {
+        savedBest = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').best || 0;
+      } catch {}
 
       const game = {
         mode: 'menu',
-        w: 800,
-        h: 460,
-        groundY: 370,
+        w: 720,
+        h: 480,
+        groundY: 384,
         speed: 315,
         score: 0,
         coins: 0,
         lives: 3,
+        best: savedBest,
         elapsed: 0,
-        best: stateStore.best || 0,
-        rotateDismissed: stateStore.rotateDismissed || false,
         scroll: 0,
         spawnTimer: 0.9,
         coinTimer: 0.65,
@@ -685,6 +756,7 @@
         boostJumpTimer: 0,
         invulnTimer: 0,
         hintTimer: 4.5,
+        rotateDismissed: false,
         player: { x: 110, y: 370, vy: 0, grounded: true, runPhase: 0 },
         obstacles: [],
         collectibles: [],
@@ -765,7 +837,7 @@
       function requestJump() {
         AudioEngine.unlock();
         if (game.mode !== 'playing') return;
-        game.jumpBuffer = 0.16;
+        game.jumpBuffer = 0.18;
         document.getElementById('jumpBtn').classList.add('active');
         setTimeout(() => document.getElementById('jumpBtn').classList.remove('active'), 130);
       }
@@ -776,8 +848,8 @@
         btn.classList.toggle('active', active);
         if (game.mode !== 'playing') return;
         if (active) {
-          game.slideTimer = Math.max(game.slideTimer, 0.55);
-          if (!game.player.grounded && game.player.vy < 420) game.player.vy = 480;
+          game.slideTimer = Math.max(game.slideTimer, 0.65);
+          if (!game.player.grounded && game.player.vy < 520) game.player.vy = 560;
           AudioEngine.play('slide');
         }
       }
@@ -798,7 +870,7 @@
         const isRecord = finalScore > game.best;
         if (isRecord) {
           game.best = finalScore;
-          AudioEngine.save();
+          AudioEngine.save(game.best);
           AudioEngine.play('win');
         } else {
           AudioEngine.play('hit');
@@ -831,13 +903,13 @@
         if (game.magnetTimer > 0) game.magnetTimer -= dt;
         if (game.boostJumpTimer > 0) game.boostJumpTimer -= dt;
 
-        if (game.player.grounded) game.coyoteTimer = 0.12;
+        if (game.player.grounded) game.coyoteTimer = 0.14;
         else game.coyoteTimer = Math.max(0, game.coyoteTimer - dt);
 
         if (game.jumpBuffer > 0) {
           game.jumpBuffer -= dt;
           if (game.coyoteTimer > 0) {
-            game.player.vy = game.boostJumpTimer > 0 ? -730 : -610;
+            game.player.vy = game.boostJumpTimer > 0 ? -760 : -655;
             game.player.grounded = false;
             game.coyoteTimer = 0;
             game.jumpBuffer = 0;
@@ -866,13 +938,14 @@
 
         if (game.spawnTimer <= 0 && farEnough) {
           const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
+          const isTall = !!tpl.tall;
           const spawnX = Math.max(game.w + 45, lastObs ? lastObs.x + lastObs.w + minObstacleGap : game.w + 45);
           game.obstacles.push({
             x: spawnX,
-            w: tpl.tall ? 68 : 56,
-            h: tpl.tall ? 88 : 50,
-            y: tpl.tall ? game.groundY - 122 : game.groundY,
-            tall: tpl.tall,
+            w: isTall ? 66 : 54,
+            h: isTall ? 74 : 46,
+            y: isTall ? game.groundY - 128 : game.groundY,
+            tall: isTall,
             label: tpl.label,
             color: tpl.color
           });
@@ -899,17 +972,24 @@
         }
 
         const pSliding = game.slideTimer > 0 && game.player.grounded;
-        const pTop = game.player.y - (pSliding ? 42 : 72);
-        const pBottom = game.player.y;
-        const pLeft = game.player.x - 22;
-        const pRight = game.player.x + 22;
+        const pTop = game.player.y - (pSliding ? 34 : 64);
+        const pBottom = game.player.y - (pSliding ? 4 : 6);
+        const pLeft = game.player.x - 16;
+        const pRight = game.player.x + 16;
 
         for (let i = game.obstacles.length - 1; i >= 0; i--) {
           const o = game.obstacles[i];
           o.x -= effectiveSpeed * dt;
           const oTop = o.tall ? o.y : o.y - o.h;
           const oBottom = o.tall ? o.y + o.h : o.y;
-          const hit = pRight > o.x + 6 && pLeft < o.x + o.w - 6 && pBottom > oTop + 6 && pTop < oBottom - 6;
+          const padX = Math.min(12, o.w * 0.2);
+          const padTop = o.tall ? 10 : 8;
+          const padBottom = o.tall ? 6 : 10;
+          const hit =
+            pRight > o.x + padX &&
+            pLeft < o.x + o.w - padX &&
+            pBottom > oTop + padTop &&
+            pTop < oBottom - padBottom;
 
           if (hit && game.invulnTimer <= 0) {
             if (game.shieldTimer > 0) {
@@ -943,22 +1023,27 @@
           } else {
             c.x -= effectiveSpeed * dt;
           }
+
           const dx = c.x - game.player.x;
           const dy = c.y - (pTop + pBottom) / 2;
-          if (dx * dx + dy * dy < (c.r + 30) ** 2) {
+          const rr = c.r + 28;
+          if (dx * dx + dy * dy <= rr * rr) {
             if (c.kind === 'coin') {
               game.coins += 1;
-              game.score += 10 + (game.coins % 5 === 0 ? 50 : 0);
-              spawnParticles(c.x, c.y, '#fde047', 7);
+              game.score += 25;
+              spawnParticles(c.x, c.y, '#facc15', 7);
               AudioEngine.play('coin');
-            } else if (c.kind === 'magnet') {
-              game.magnetTimer = 7;
-              AudioEngine.play('power');
             } else if (c.kind === 'shield') {
-              game.shieldTimer = 8;
+              game.shieldTimer = 10;
+              showToast('🛡️ سپر فعال شد!');
               AudioEngine.play('power');
-            } else {
-              game.boostJumpTimer = 7;
+            } else if (c.kind === 'magnet') {
+              game.magnetTimer = 9;
+              showToast('🧲 آهنربای سکه فعال شد!');
+              AudioEngine.play('power');
+            } else if (c.kind === 'jump') {
+              game.boostJumpTimer = 9;
+              showToast('👟 پرش فوق‌العاده فعال شد!');
               AudioEngine.play('power');
             }
             game.collectibles.splice(i, 1);
@@ -971,6 +1056,7 @@
           const pt = game.particles[i];
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
+          pt.vy += 420 * dt;
           pt.life -= dt;
           if (pt.life <= 0) game.particles.splice(i, 1);
         }
@@ -979,34 +1065,28 @@
       }
 
       function draw() {
-        ctx.clearRect(0, 0, game.w, game.h);
-
         const sky = ctx.createLinearGradient(0, 0, 0, game.groundY);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(1, '#e0f2fe');
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.6, '#1e293b');
+        sky.addColorStop(1, '#334155');
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, game.w, game.groundY);
+        ctx.fillRect(0, 0, game.w, game.h);
 
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.arc(game.w * 0.85, 66, 30, 0, Math.PI * 2);
-        ctx.fill();
-
-        const bOffset = (game.scroll * 0.25) % 140;
-        for (let x = -bOffset; x < game.w + 140; x += 140) {
-          ctx.fillStyle = '#bae6fd';
-          ctx.fillRect(x, game.groundY - 95, 110, 95);
-          ctx.fillStyle = '#0284c7';
-          ctx.fillRect(x + 16, game.groundY - 72, 22, 24);
-          ctx.fillRect(x + 56, game.groundY - 72, 22, 24);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        for (let i = 0; i < 6; i++) {
+          const bx = ((i * 220 - game.scroll * 0.16) % (game.w + 260) + (game.w + 260)) % (game.w + 260) - 120;
+          const bh = 65 + (i % 3) * 35;
+          ctx.fillRect(bx, game.groundY - bh, 90, bh);
         }
 
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = '#1e293b';
         ctx.fillRect(0, game.groundY, game.w, game.h - game.groundY);
-        ctx.fillStyle = '#f8fafc';
-        const dash = (game.scroll * 0.9) % 60;
-        for (let x = -dash; x < game.w; x += 60) {
-          ctx.fillRect(x, game.groundY + 14, 34, 6);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, game.groundY, game.w, 4);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        for (let x = -(game.scroll % 48); x < game.w; x += 48) {
+          ctx.fillRect(x, game.groundY + 18, 24, 4);
         }
 
         ctx.textAlign = 'center';
@@ -1117,97 +1197,103 @@
       window.addEventListener('resize', resize);
       document.getElementById('closeRotateBtn').addEventListener('click', () => {
         game.rotateDismissed = true;
-        AudioEngine.save();
         syncRotateBanner();
       });
 
-      document.getElementById('startBtn').addEventListener('click', startGame);
-      document.getElementById('retryBtn').addEventListener('click', startGame);
-      document.getElementById('homeBtn').addEventListener('click', () => {
-        AudioEngine.stopBgm();
-        game.mode = 'menu';
-        syncRotateBanner();
-        setOverlay('startOverlay');
+      document.getElementById('btnStart').addEventListener('click', startGame);
+      document.getElementById('btnRetry').addEventListener('click', startGame);
+
+      document.getElementById('btnHelp').addEventListener('click', () => setOverlay('helpOverlay'));
+      document.getElementById('btnOpenHelp').addEventListener('click', () => setOverlay('helpOverlay'));
+      document.getElementById('btnCloseHelp').addEventListener('click', () => setOverlay(game.mode === 'playing' ? null : 'startOverlay'));
+
+      const bgmVol = document.getElementById('bgmVol');
+      const sfxVol = document.getElementById('sfxVol');
+      document.getElementById('btnAudio').addEventListener('click', () => {
+        bgmVol.value = Math.round(AudioEngine.state.bgmVol * 100);
+        sfxVol.value = Math.round(AudioEngine.state.sfxVol * 100);
+        setOverlay('audioOverlay');
       });
-      document.getElementById('openHelpBtn').addEventListener('click', () => setOverlay('helpOverlay'));
-      document.getElementById('closeHelpBtn').addEventListener('click', () => setOverlay('startOverlay'));
-      document.getElementById('openRecordBtn').addEventListener('click', () => {
-        document.getElementById('endBadge').textContent = 'رکورد من';
-        document.getElementById('endTitle').textContent = 'بهترین رکورد عمو صابر';
-        document.getElementById('endJoke').textContent = 'رکورد فعلی شما در این مرورگر ذخیره شده است.';
-        document.getElementById('endScore').textContent = game.best;
-        document.getElementById('endCoins').textContent = game.coins;
-        document.getElementById('endBest').textContent = game.best;
-        setOverlay('endOverlay');
+      bgmVol.addEventListener('input', () => { AudioEngine.state.bgmVol = bgmVol.value / 100; });
+      sfxVol.addEventListener('input', () => { AudioEngine.state.sfxVol = sfxVol.value / 100; });
+      document.getElementById('btnMuteToggle').addEventListener('click', () => {
+        AudioEngine.state.muted = !AudioEngine.state.muted;
+        showToast(AudioEngine.state.muted ? 'صدا قطع شد' : 'صدا وصل شد');
+      });
+      document.getElementById('btnCloseAudio').addEventListener('click', () => {
+        AudioEngine.save(game.best);
+        setOverlay(game.mode === 'playing' ? null : 'startOverlay');
       });
 
-      const refreshAudioUi = () => {
-        document.getElementById('toggleMusicBtn').textContent = AudioEngine.music ? 'روشن' : 'خاموش';
-        document.getElementById('toggleSfxBtn').textContent = AudioEngine.sfx ? 'روشن' : 'خاموش';
-      };
-      ['openAudioBtn', 'endAudioBtn'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => { refreshAudioUi(); setOverlay('audioOverlay'); });
-      });
-      document.getElementById('closeAudioBtn').addEventListener('click', () => setOverlay('startOverlay'));
-      document.getElementById('toggleMusicBtn').addEventListener('click', () => {
-        AudioEngine.music = !AudioEngine.music;
-        AudioEngine.save();
-        refreshAudioUi();
-        if (AudioEngine.music && game.mode === 'playing') AudioEngine.startBgm();
-        else AudioEngine.stopBgm();
-      });
-      document.getElementById('toggleSfxBtn').addEventListener('click', () => {
-        AudioEngine.sfx = !AudioEngine.sfx;
-        AudioEngine.save();
-        refreshAudioUi();
-      });
-      document.getElementById('testAudioBtn').addEventListener('click', () => AudioEngine.play('coin'));
+      async function shareGame(includeScore = false) {
+        const text = includeScore
+          ? `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبا رسانه @saba_rasanehh\n${GAME_URL}`
+          : `بازی «عمو صابر؛ حقوقمو نگه دار!» از صبا رسانه @saba_rasanehh\n${GAME_URL}`;
 
-      document.getElementById('pauseBtn').addEventListener('click', () => {
-        if (game.mode === 'playing') {
-          game.mode = 'paused';
-          AudioEngine.stopBgm();
-          document.getElementById('pauseBtn').textContent = '▶ ادامه';
-        } else if (game.mode === 'paused') {
-          game.mode = 'playing';
-          AudioEngine.startBgm();
-          document.getElementById('pauseBtn').textContent = '⏸ مکث';
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text, url: GAME_URL });
+            return;
+          }
+        } catch {}
+
+        try {
+          await navigator.clipboard.writeText(GAME_URL);
+          showToast('لینک بازی کپی شد!');
+        } catch {
+          const box = document.getElementById('shareFallback');
+          const inp = document.getElementById('shareLinkInput');
+          box.classList.remove('hidden');
+          inp.value = GAME_URL;
+          inp.focus();
+          inp.select();
+          showToast('لینک را از کادر کپی کنید');
         }
+      }
+
+      document.getElementById('btnShare').addEventListener('click', () => shareGame(false));
+      document.getElementById('btnShareEnd').addEventListener('click', () => shareGame(true));
+      document.getElementById('btnCopyInput').addEventListener('click', async () => {
+        const inp = document.getElementById('shareLinkInput');
+        try { await navigator.clipboard.writeText(inp.value); showToast('کپی شد!'); } catch {}
       });
 
       const jumpBtn = document.getElementById('jumpBtn');
       const slideBtn = document.getElementById('slideBtn');
-      jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestJump(); });
-      slideBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestSlide(true); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => slideBtn.addEventListener(ev, () => requestSlide(false)));
 
-      canvas.addEventListener('pointerdown', e => {
-        e.preventDefault();
+      jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); requestJump(); });
+      slideBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); requestSlide(true); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+        slideBtn.addEventListener(ev, () => requestSlide(false));
+      });
+
+      stageWrap.addEventListener('pointerdown', (e) => {
         if (game.mode !== 'playing') return;
-        const rect = canvas.getBoundingClientRect();
+        if (e.target.closest('.overlay') || e.target.closest('.rotate-banner')) return;
+        const rect = stageWrap.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width;
-        if (relX >= 0.4) requestJump();
+        if (relX >= 0.5) requestJump();
         else requestSlide(true);
-      }, { passive: false });
-
-      window.addEventListener('keydown', e => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-        if (e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'Space') requestJump();
-        else if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(true);
-        else if (e.code === 'Escape') document.getElementById('pauseBtn').click();
-      });
-      window.addEventListener('keyup', e => {
-        if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(false);
       });
 
-      document.getElementById('shareBtn').addEventListener('click', async () => {
-        const text = `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبارسانه @saba_rasanehh\n${GAME_URL}`;
-        if (navigator.share) {
-          try { await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text }); return; } catch (_) {}
+      window.addEventListener('pointerup', () => requestSlide(false));
+      window.addEventListener('pointercancel', () => requestSlide(false));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          requestJump();
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          e.preventDefault();
+          requestSlide(true);
         }
-        try { await navigator.clipboard.writeText(text); alert('متن نتیجه کپی شد!'); } catch (_) {}
       });
 
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') requestSlide(false);
+      });
+
+      AudioEngine.load();
       resize();
       syncHud();
       requestAnimationFrame(loop);
