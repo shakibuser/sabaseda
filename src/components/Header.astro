@@ -1,588 +1,1303 @@
----
-const menuItems = [
-  { label: "خانه", href: "/" },
-  { label: "آخرین اخبار", href: "/news/" },
-  { label: "درباره ما", href: "/about/" },
-  { label: "بازی و سرگرمی", href: "/baziii/" }
-];
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>عمو صابر؛ حقوقمو نگه دار! | صبارسانه</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --card: rgba(255, 255, 255, 0.97);
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+    }
 
-const currentPath = Astro.url.pathname;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-// Rendered once at build/request time as a graceful fallback for users
-// without JavaScript. The client script below replaces it with the
-// visitor's actual "today" so the date never looks stale on a cached page.
-function formatPersianDate(date: Date): string {
-  // We build the string from named parts instead of trusting the
-  // formatter's default part order: that order isn't guaranteed to match
-  // across Node/ICU builds and browsers, and drifted to "year month day,"
-  // in this project's build environment instead of the desired
-  // "weekday day month year" layout.
-  const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).formatToParts(date);
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0ea5e9, #0369a1);
+      font-family: Vazirmatn, "Tahoma", "IRANSans", system-ui, sans-serif;
+      color: var(--ink);
+    }
 
-  const byType: Record<string, string> = {};
-  for (const part of parts) byType[part.type] = part.value;
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
+      display: flex;
+      flex-direction: column;
+    }
 
-  return `${byType.weekday} ${byType.day} ${byType.month} ${byType.year}`;
-}
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #0f172a;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      background: #4fb3f6;
+    }
 
-let serverRenderedDate = "";
-try {
-  serverRenderedDate = formatPersianDate(new Date());
-} catch {
-  serverRenderedDate = "";
-}
----
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
-<header class="site-header" data-site-header>
-  <div class="container header-inner">
-    <a class="brand" href="/" aria-label="صبا رسانه، صفحه اصلی">
-      <img
-        class="brand-logo"
-        src="/images/logo/logo.png"
-        alt="لوگوی صبا رسانه"
-        width="44"
-        height="44"
-      />
-      <span class="brand-text">
-        <span class="brand-name">صبا رسانه</span>
-        <span class="brand-tagline">صدای حقیقت، مطالبه عدالت</span>
-      </span>
-    </a>
+    /* HUD کپسولی الهام‌گرفته از نسخه اولیه */
+    .hud-layer {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 8;
+    }
 
-    <div class="header-actions">
-      <nav id="main-navigation" class="main-navigation" aria-label="منوی اصلی" data-menu>
-        <ul>
-          {menuItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class:list={{
-                  active: item.href === "/" ? currentPath === "/" : currentPath.startsWith(item.href)
-                }}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
 
-      <div class="header-date" data-header-date>
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3.5" y="5" width="17" height="16" rx="2.5"/>
-          <path d="M3.5 9.5h17"/>
-          <path d="M8 3v3.5M16 3v3.5"/>
-        </svg>
-        <span data-header-date-text>{serverRenderedDate}</span>
+    .pill {
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: clamp(14px, 3.4vw, 19px);
+      font-weight: 900;
+      color: #0f172a;
+      box-shadow: 0 4px 0 #0f172a;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0f172a;
+    }
+
+    /* دکمه‌های گرد بزرگ پایین (چپ: سر بخور | راست: بپر!) */
+    .round-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      direction: ltr;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    .round-btn {
+      pointer-events: auto;
+      width: clamp(88px, 22vw, 118px);
+      height: clamp(88px, 22vw, 118px);
+      border-radius: 50%;
+      border: 4px solid #0f172a;
+      font-family: inherit;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 7px 0 #0f172a;
+      transition: transform 0.06s ease;
+    }
+
+    .round-btn.slide {
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #0284c7);
+    }
+
+    .round-btn.jump {
+      background: radial-gradient(circle at 35% 30%, #fbbf24, #d97706);
+      color: #0f172a;
+    }
+
+    .round-btn.active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #0f172a;
+    }
+
+    .round-icon {
+      border: 2.5px solid currentColor;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      line-height: 23px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .round-label {
+      font-size: clamp(14px, 3.6vw, 18px);
+    }
+
+    .rotate-banner {
+      position: absolute;
+      top: 66px;
+      left: 12px;
+      right: 12px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border: 2px solid #fde047;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .rotate-banner.hidden { display: none; }
+
+    .rotate-close {
+      border: 0;
+      border-radius: 9px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-family: inherit;
+      font-weight: 900;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 94%;
+      overflow-y: auto;
+      background: var(--card);
+      border: 3px solid #0f172a;
+      border-radius: 24px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 14px 0 #0f172a;
+    }
+
+    .brand-top {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h1, h2 {
+      margin: 4px 0;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    h1 { font-size: clamp(28px, 7vw, 38px); }
+
+    .subtitle {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    .tg-bar {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 2px solid #0284c7;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .tg-bar.show { display: block; }
+
+    .tg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tg-btn {
+      flex: 1;
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tg-btn.open { background: #0284c7; color: #fff; }
+    .tg-btn.copy { background: #e2e8f0; color: #0f172a; }
+
+    .btn-primary {
+      width: 100%;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fbbf24, var(--accent));
+      color: #0f172a;
+      box-shadow: 0 5px 0 #0f172a;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sec {
+      border: 2px solid #0f172a;
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: #fff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .help-box {
+      text-align: right;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px solid #0f172a;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-card {
+      background: #f1f5f9;
+      border: 2px solid #0f172a;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 22px;
+      color: #0f766e;
+    }
+
+    .footer-brand {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #cbd5e1;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.7;
+    }
+
+    .footer-brand a {
+      color: #0f766e;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .ltr-handle {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage-wrap">
+      <div class="hud-layer">
+        <div class="hud-group">
+          <button class="pill pill-btn" id="pauseBtn" type="button">⏸ توقف</button>
+          <div class="pill">⏱ <span id="hudTime">0</span></div>
+        </div>
+        <div class="hud-group">
+          <div class="pill" id="hudLives">❤️❤️❤️</div>
+          <div class="pill">🪙 <span id="hudCoins">0</span></div>
+          <div class="pill">🏆 <span id="hudScore">0</span></div>
+        </div>
       </div>
 
-      <div class="icon-group">
-        <a
-          class="icon-btn search-link"
-          href="/news/#search"
-          aria-label="جست‌وجوی خبر"
-          title="جست‌وجوی خبر"
-        >
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="m21 21-4.3-4.3"/>
-          </svg>
-        </a>
+      <div class="rotate-banner hidden" id="rotateBanner">
+        <span>🔄 برای دید بیشتر و زمان واکنش راحت‌تر، گوشی را افقی بچرخانید.</span>
+        <button class="rotate-close" id="closeRotateBtn" type="button">باشه</button>
+      </div>
 
-        <button
-          class="icon-btn theme-toggle"
-          type="button"
-          aria-label="تغییر حالت روشن و تیره"
-          data-theme-toggle
-        >
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4.5"/>
-            <path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/>
-          </svg>
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.5 14.5a8.5 8.5 0 1 1-9-11 6.8 6.8 0 0 0 9 11Z"/>
-          </svg>
-        </button>
+      <canvas id="gameCanvas"></canvas>
 
-        <button
-          class="icon-btn menu-toggle"
-          type="button"
-          aria-label="باز کردن منو"
-          aria-expanded="false"
-          aria-controls="main-navigation"
-          data-menu-toggle
-        >
-          <span class="menu-toggle-bars" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
+      <!-- چپ: سر بخور | راست: بپر! -->
+      <div class="round-controls">
+        <button class="round-btn slide" id="slideBtn" type="button" aria-label="سر بخور">
+          <span class="round-icon">↓</span>
+          <span class="round-label">سر بخور</span>
         </button>
+        <button class="round-btn jump" id="jumpBtn" type="button" aria-label="بپر">
+          <span class="round-icon">↑</span>
+          <span class="round-label">بپر!</span>
+        </button>
+      </div>
+
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
+          <h1>عمو صابر</h1>
+          <p class="subtitle">حقوقمو نگه دار! — ۳۰ ثانیه بخند، رکورد بزن!</p>
+
+          <div class="tg-bar" id="tgBar">
+            <div>📱 در مرورگر داخلی تلگرام هستید؛ برای روان‌تر شدن صدا و لمس، در مرورگر گوشی باز کنید و تیک <em>Desktop site</em> را خاموش نگه دارید.</div>
+            <div class="tg-actions">
+              <button class="tg-btn open" id="openExtBrowserBtn" type="button">🌐 باز کردن در مرورگر</button>
+              <button class="tg-btn copy" id="copyGameLinkBtn" type="button">📋 کپی لینک</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="startBtn" type="button">بزن بریم! 🚀</button>
+          <div class="btn-row">
+            <button class="btn-sec" id="openHelpBtn" type="button">📘 راهنما</button>
+            <button class="btn-sec" id="openRecordBtn" type="button">🏆 رکورد من</button>
+            <button class="btn-sec" id="openAudioBtn" type="button">🔊 صدا</button>
+          </div>
+          <div class="help-box">
+            • <strong>موبایل:</strong> چپ: سر بخور ⬇️ | راست: بپر! ⬆️<br />
+            • <strong>کامپیوتر:</strong> کلیدهای ↑ / ↓ یا ← / → و Space
+          </div>
+          <div class="footer-brand">
+            تهیه‌کننده: کانال تلگرامی صبارسانه (<span class="ltr-handle">@saba_rasanehh</span>)<br />
+            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">عضویت در صبارسانه</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="helpOverlay">
+        <div class="card">
+          <h2>راهنمای عمو صابر</h2>
+          <div class="help-box">
+            • با <strong>بپر!</strong> از روی قبض‌ها و سبد خرید عبور کنید.<br />
+            • با <strong>سر بخور</strong> زیر تورم و تابلوهای بلند رد شوید.<br />
+            • هر سکه ۱۰ امتیاز و هر ۵ سکه ۵۰ امتیاز جایزه دارد.<br />
+            • قدرت‌ها: 🧲 آهنربا، 🛡️ سپر طلایی، 👟 کفش پرشی.
+          </div>
+          <button class="btn-primary" id="closeHelpBtn" type="button">فهمیدم!</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="audioOverlay">
+        <div class="card">
+          <h2>تنظیمات صدا</h2>
+          <div class="toggle-row">
+            <span>موسیقی پس‌زمینه</span>
+            <button class="btn-sec" id="toggleMusicBtn" type="button">روشن</button>
+          </div>
+          <div class="toggle-row">
+            <span>افکت‌های صوتی</span>
+            <button class="btn-sec" id="toggleSfxBtn" type="button">روشن</button>
+          </div>
+          <div class="toggle-row">
+            <span>تست صدا</span>
+            <button class="btn-sec" id="testAudioBtn" type="button">🔔 تست</button>
+          </div>
+          <button class="btn-primary" id="closeAudioBtn" type="button">بازگشت</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="endOverlay">
+        <div class="card">
+          <div class="brand-top" id="endBadge">پایان دور</div>
+          <h2 id="endTitle">عمو صابر!</h2>
+          <p class="subtitle" id="endJoke"></p>
+          <div class="stats-grid">
+            <div class="stat-card"><span>امتیاز</span><strong id="endScore">0</strong></div>
+            <div class="stat-card"><span>سکه</span><strong id="endCoins">0</strong></div>
+            <div class="stat-card"><span>بهترین</span><strong id="endBest">0</strong></div>
+          </div>
+          <button class="btn-primary" id="retryBtn" type="button">دوباره بازی کن 🔁</button>
+          <div class="btn-row">
+            <button class="btn-sec" id="shareBtn" type="button">📤 اشتراک</button>
+            <button class="btn-sec" id="homeBtn" type="button">🏠 صفحه اصلی</button>
+            <button class="btn-sec" id="endAudioBtn" type="button">🔊 صدا</button>
+          </div>
+          <div class="footer-brand">
+            تهیه‌کننده: صبارسانه (<span class="ltr-handle">@saba_rasanehh</span>) •
+            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">t.me/saba_rasanehh</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="menu-backdrop" data-menu-backdrop hidden></div>
-</header>
-
-<script>
-  const toggle = document.querySelector("[data-menu-toggle]");
-  const menu = document.querySelector("[data-menu]");
-  const backdrop = document.querySelector("[data-menu-backdrop]");
-
-  const closeMenu = () => {
-    toggle?.setAttribute("aria-expanded", "false");
-    menu?.removeAttribute("data-open");
-    if (backdrop) backdrop.hidden = true;
-    document.body.classList.remove("menu-open");
-  };
-
-  const openMenu = () => {
-    toggle?.setAttribute("aria-expanded", "true");
-    menu?.setAttribute("data-open", "");
-    if (backdrop) backdrop.hidden = false;
-    document.body.classList.add("menu-open");
-  };
-
-  if (toggle && menu) {
-    toggle.addEventListener("click", () => {
-      const isOpen = toggle.getAttribute("aria-expanded") === "true";
-      if (isOpen) closeMenu();
-      else openMenu();
-    });
-
-    menu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    backdrop?.addEventListener("click", closeMenu);
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 760) closeMenu();
-    });
-  }
-
-  const themeToggle = document.querySelector("[data-theme-toggle]");
-  const root = document.documentElement;
-  const STORAGE_KEY = "saba-theme";
-
-  const applyTheme = (theme) => {
-    if (theme === "dark") root.setAttribute("data-theme", "dark");
-    else root.removeAttribute("data-theme");
-  };
-
-  const savedTheme = localStorage.getItem(STORAGE_KEY);
-  if (savedTheme) applyTheme(savedTheme);
-
-  themeToggle?.addEventListener("click", () => {
-    const isDark = root.getAttribute("data-theme") === "dark";
-    const next = isDark ? "light" : "dark";
-    applyTheme(next);
-    localStorage.setItem(STORAGE_KEY, next);
-  });
-
-  const headerDateText = document.querySelector("[data-header-date-text]");
-  if (headerDateText) {
-    try {
-      const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).formatToParts(new Date());
-
-      const byType = {};
-      for (const part of parts) byType[part.type] = part.value;
-
-      headerDateText.textContent = `${byType.weekday} ${byType.day} ${byType.month} ${byType.year}`;
-    } catch {
-      // Unsupported browser: keep whatever was rendered on the server.
-    }
-  }
-
-  const header = document.querySelector("[data-site-header]");
-  const updateScrolledState = () => {
-    header?.classList.toggle("is-scrolled", window.scrollY > 6);
-  };
-  updateScrolledState();
-  window.addEventListener("scroll", updateScrolledState, { passive: true });
-</script>
-
-<style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-background);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0);
-    transition: box-shadow 220ms ease, background-color 200ms ease, border-color 200ms ease;
-  }
-
-  .site-header.is-scrolled {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  }
-
-  .header-inner {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 76px;
-    gap: 20px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-    border-radius: 10px;
-  }
-
-  .brand-logo {
-    flex-shrink: 0;
-    border-radius: 50%;
-    transition: transform 200ms ease;
-  }
-
-  .brand:hover .brand-logo {
-    transform: rotate(-6deg) scale(1.04);
-  }
-
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .brand-name {
-    font-size: 1.35rem;
-    font-weight: 800;
-  }
-
-  .brand-tagline {
-    margin-top: 4px;
-    color: var(--color-text-muted);
-    font-size: 0.72rem;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .main-navigation ul {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .main-navigation a {
-    position: relative;
-    display: block;
-    padding: 9px 13px;
-    border-radius: 8px;
-    color: var(--color-text);
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 150ms ease, color 150ms ease;
-  }
-
-  .main-navigation a::after {
-    content: "";
-    position: absolute;
-    right: 13px;
-    left: 13px;
-    bottom: 3px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--color-primary);
-    transform: scaleX(0);
-    transition: transform 200ms ease;
-  }
-
-  .main-navigation a:hover,
-  .main-navigation a.active {
-    background: var(--color-surface);
-    color: var(--color-accent-ink);
-  }
-
-  .main-navigation a:hover::after,
-  .main-navigation a.active::after {
-    transform: scaleX(1);
-  }
-
-  .header-date {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-    padding: 8px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .header-date svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    color: var(--color-accent-ink);
-  }
-
-  .icon-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  /* All header icon controls share one rule so they read as a single,
-     deliberate toolbar rather than three unrelated elements: same chip
-     size, same background/border treatment, same icon scale. A <button>
-     and an <a> get different default margin/appearance/line-height from
-     the browser; left un-reset that mismatch is what made the theme
-     toggle look bigger and lower than the search icon. Using CSS grid
-     with every icon pinned to "grid-area: 1 / 1" (below) guarantees the
-     sun/moon pair and every other icon occupy the exact same box, at the
-     exact same size, with no manual offset math to get out of sync. */
-  .icon-btn {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface);
-    color: var(--color-text);
-    line-height: 0;
-    vertical-align: middle;
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
-  }
-
-  .icon-btn > svg,
-  .icon-btn > .menu-toggle-bars {
-    grid-area: 1 / 1;
-    width: 19px;
-    height: 19px;
-  }
-
-  .icon-btn:hover {
-    background: var(--color-background);
-    border-color: var(--color-accent-ink);
-    color: var(--color-accent-ink);
-    transform: translateY(-1px);
-  }
-
-  .icon-btn:active {
-    transform: translateY(0) scale(0.95);
-  }
-
-  .icon-btn:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-  }
-
-  .theme-icon {
-    transition: opacity 220ms ease, transform 320ms ease;
-  }
-
-  .theme-icon-sun {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  .theme-icon-moon {
-    opacity: 0;
-    transform: rotate(-60deg) scale(0.5);
-  }
-
-  :global(html[data-theme="dark"]) .theme-icon-sun {
-    opacity: 0;
-    transform: rotate(60deg) scale(0.5);
-  }
-
-  :global(html[data-theme="dark"]) .theme-icon-moon {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  .menu-toggle {
-    display: none;
-  }
-
-  .menu-toggle-bars {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .menu-toggle-bars span {
-    position: absolute;
-    right: 0;
-    left: 0;
-    display: block;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transition: transform 220ms ease, opacity 220ms ease, top 220ms ease;
-  }
-
-  .menu-toggle-bars span:nth-child(1) {
-    top: 30%;
-  }
-
-  .menu-toggle-bars span:nth-child(2) {
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .menu-toggle-bars span:nth-child(3) {
-    top: 70%;
-  }
-
-  .menu-toggle[aria-expanded="true"] .menu-toggle-bars span:nth-child(1) {
-    top: 50%;
-    transform: translateY(-50%) rotate(45deg);
-  }
-
-  .menu-toggle[aria-expanded="true"] .menu-toggle-bars span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .menu-toggle[aria-expanded="true"] .menu-toggle-bars span:nth-child(3) {
-    top: 50%;
-    transform: translateY(-50%) rotate(-45deg);
-  }
-
-  .menu-backdrop {
-    display: none;
-  }
-
-  @media (max-width: 900px) {
-    .header-date {
-      display: none;
-    }
-  }
-
-  @media (max-width: 760px) {
-    .header-actions {
-      gap: 10px;
-    }
-
-    .icon-group {
-      gap: 6px;
-    }
-
-    .menu-toggle {
-      display: flex;
-    }
-
-    .main-navigation {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 12px;
-      left: 12px;
-      z-index: 31;
-      display: block;
-      padding: 8px;
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      background: var(--color-surface);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-8px);
-      transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
-    }
-
-    .main-navigation[data-open] {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .main-navigation ul {
-      display: block;
-    }
-
-    .main-navigation li + li {
-      margin-top: 2px;
-    }
-
-    .main-navigation a {
-      padding: 12px 14px;
-    }
-
-    .menu-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: block;
-      background: rgba(0, 0, 0, 0.32);
-      backdrop-filter: blur(2px);
-      animation: fade-in 200ms ease;
-    }
-
-    .menu-backdrop[hidden] {
-      display: none;
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .brand-logo,
-    .main-navigation a,
-    .theme-icon,
-    .menu-toggle-bars span,
-    .main-navigation,
-    .site-header {
-      transition: none;
-    }
-  }
-</style>
-
-<style is:global>
-  body.menu-open {
-    overflow: hidden;
-  }
-
-  @media (min-width: 761px) {
-    body.menu-open {
-      overflow: auto;
-    }
-  }
-</style>
+  <script>
+    (() => {
+      const GAME_URL = 'https://sabaseda.ir/public/baziii/';
+      const STORAGE_KEY = 'amoo_saber_classic_v1';
+      const store = (() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch (_) { return {}; }
+      })();
+
+      // تشخیص تلگرام
+      const ua = navigator.userAgent || '';
+      const isTelegram = /Telegram/i.test(ua) || Boolean(window.Telegram && window.Telegram.WebApp);
+      const tgBar = document.getElementById('tgBar');
+      const openExtBrowserBtn = document.getElementById('openExtBrowserBtn');
+      const copyGameLinkBtn = document.getElementById('copyGameLinkBtn');
+      if (tgBar && isTelegram) tgBar.classList.add('show');
+
+      async function copyLink() {
+        try {
+          await navigator.clipboard.writeText(GAME_URL);
+          if (copyGameLinkBtn) copyGameLinkBtn.textContent = '✅ کپی شد';
+        } catch (_) {}
+      }
+      copyGameLinkBtn?.addEventListener('click', copyLink);
+      openExtBrowserBtn?.addEventListener('click', async () => {
+        await copyLink();
+        if (window.Telegram?.WebApp?.openLink) {
+          window.Telegram.WebApp.openLink(GAME_URL, { try_instant_view: false });
+          return;
+        }
+        window.open(GAME_URL, '_blank', 'noopener,noreferrer');
+      });
+
+      // موتور صوتی Web Audio
+      const AudioEngine = {
+        ctx: null,
+        master: null,
+        music: store.music ?? true,
+        sfx: store.sfx ?? true,
+        bgmTimer: null,
+        step: 0,
+        async unlock() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!this.ctx) {
+              this.ctx = new Ctx();
+              this.master = this.ctx.createGain();
+              this.master.gain.value = 0.55;
+              this.master.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === 'suspended') await this.ctx.resume();
+          } catch (_) {}
+        },
+        tone(freq, dur, type = 'sine', vol = 0.24, slideTo = null) {
+          if (!this.sfx) return;
+          this.unlock().then(() => {
+            if (!this.ctx || this.ctx.state !== 'running') return;
+            try {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = type;
+              osc.frequency.setValueAtTime(freq, now);
+              if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+              g.gain.setValueAtTime(vol, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+              osc.connect(g);
+              g.connect(this.master);
+              osc.start(now);
+              osc.stop(now + dur + 0.02);
+            } catch (_) {}
+          });
+        },
+        play(name) {
+          if (name === 'jump') this.tone(260, 0.14, 'triangle', 0.28, 560);
+          else if (name === 'slide') this.tone(360, 0.11, 'sine', 0.18, 170);
+          else if (name === 'coin') this.tone(920, 0.12, 'sine', 0.24, 1380);
+          else if (name === 'power') this.tone(520, 0.24, 'triangle', 0.26, 1040);
+          else if (name === 'hit') this.tone(210, 0.22, 'sawtooth', 0.26, 80);
+          else if (name === 'start') {
+            this.tone(440, 0.1, 'triangle', 0.22, 554);
+            setTimeout(() => this.tone(659, 0.16, 'triangle', 0.22, 880), 90);
+          } else if (name === 'win') {
+            [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, 0.16, 'triangle', 0.22), i * 100));
+          }
+        },
+        startBgm() {
+          this.stopBgm();
+          if (!this.music) return;
+          const notes = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
+          this.bgmTimer = setInterval(() => {
+            if (!this.music || game.mode !== 'playing') return;
+            this.unlock().then(() => {
+              if (!this.ctx || this.ctx.state !== 'running') return;
+              try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(notes[this.step % notes.length], now);
+                g.gain.setValueAtTime(0.055, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(g);
+                g.connect(this.master);
+                osc.start(now);
+                osc.stop(now + 0.2);
+                this.step++;
+              } catch (_) {}
+            });
+          }, 260);
+        },
+        stopBgm() {
+          if (this.bgmTimer) clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        },
+        save() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              best: game.best,
+              music: this.music,
+              sfx: this.sfx,
+              rotateDismissed: game.rotateDismissed
+            }));
+          } catch (_) {}
+        }
+      };
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const rotateBanner = document.getElementById('rotateBanner');
+
+      const SHOPS = [
+        { title: 'بانک بازنشستگان', wall: '#2563eb', awning: '#93c5fd' },
+        { title: 'چایخانه', wall: '#db2777', awning: '#f9a8d4' },
+        { title: 'نانوایی', wall: '#ea580c', awning: '#fdba74' },
+        { title: 'داروخانه', wall: '#059669', awning: '#6ee7b7' },
+        { title: 'میوه‌فروشی', wall: '#d97706', awning: '#fde047' }
+      ];
+
+      const OBSTACLES = [
+        { label: 'سبد خرید', icon: '🛒', hint: '↓ سر بخور', color: '#fde047', tall: true },
+        { label: 'قبض برق', icon: '⚡', hint: '↑ بپر', color: '#fef08a', tall: false },
+        { label: 'قبض آب', icon: '💧', hint: '↑ بپر', color: '#bae6fd', tall: false },
+        { label: 'تورم', icon: '📈', hint: '↓ سر بخور', color: '#fecdd3', tall: true },
+        { label: 'نسخه دارو', icon: '💊', hint: '↑ بپر', color: '#ddd6fe', tall: false },
+        { label: 'حقوق واریز نشده', icon: '⏳', hint: '↓ سر بخور', color: '#fed7aa', tall: true }
+      ];
+
+      const world = { isPortrait: false, portraitFactor: 1 };
+      const game = {
+        mode: 'menu',
+        w: 900,
+        h: 520,
+        roadTop: 390,
+        speed: 290,
+        score: 0,
+        coins: 0,
+        lives: 3,
+        elapsed: 0,
+        best: store.best || 0,
+        rotateDismissed: store.rotateDismissed || false,
+        scroll: 0,
+        spawnTimer: 1.0,
+        coinTimer: 0.7,
+        powerTimer: 5.5,
+        jumpBuffer: 0,
+        coyoteTimer: 0,
+        slideTimer: 0,
+        shieldTimer: 0,
+        magnetTimer: 0,
+        boostJumpTimer: 0,
+        invulnTimer: 0,
+        player: { x: 140, y: 390, vy: 0, grounded: true, runPhase: 0 },
+        obstacles: [],
+        collectibles: [],
+        particles: []
+      };
+
+      function syncRotateBanner() {
+        const show = world.isPortrait && !game.rotateDismissed && game.mode === 'playing';
+        rotateBanner.classList.toggle('hidden', !show);
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        game.w = Math.max(320, rect.width);
+        game.h = Math.max(260, rect.height);
+        canvas.width = Math.round(game.w * dpr);
+        canvas.height = Math.round(game.h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        world.isPortrait = game.h > game.w * 1.05;
+        world.portraitFactor = world.isPortrait ? 0.82 : 1;
+        game.roadTop = Math.round(game.h * 0.74);
+        game.player.x = Math.max(76, Math.min(170, game.w * 0.17));
+        if (game.player.grounded) game.player.y = game.roadTop;
+        syncRotateBanner();
+      }
+
+      function syncHud() {
+        document.getElementById('hudScore').textContent = Math.floor(game.score);
+        document.getElementById('hudCoins').textContent = game.coins;
+        document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, game.lives)) || '💔';
+        document.getElementById('hudTime').textContent = Math.floor(game.elapsed);
+      }
+
+      function setOverlay(id) {
+        ['startOverlay', 'helpOverlay', 'audioOverlay', 'endOverlay'].forEach(k => {
+          document.getElementById(k).classList.toggle('hidden', k !== id);
+        });
+      }
+
+      function startGame() {
+        AudioEngine.unlock();
+        game.mode = 'playing';
+        game.speed = 290;
+        game.score = 0;
+        game.coins = 0;
+        game.lives = 3;
+        game.elapsed = 0;
+        game.scroll = 0;
+        game.spawnTimer = 0.9;
+        game.coinTimer = 0.55;
+        game.powerTimer = 5.0;
+        game.jumpBuffer = 0;
+        game.coyoteTimer = 0.12;
+        game.slideTimer = 0;
+        game.shieldTimer = 0;
+        game.magnetTimer = 0;
+        game.boostJumpTimer = 0;
+        game.invulnTimer = 0;
+        game.obstacles = [];
+        game.collectibles = [];
+        game.particles = [];
+        game.player.y = game.roadTop;
+        game.player.vy = 0;
+        game.player.grounded = true;
+        setOverlay(null);
+        syncRotateBanner();
+        syncHud();
+        AudioEngine.play('start');
+        AudioEngine.startBgm();
+      }
+
+      function requestJump() {
+        AudioEngine.unlock();
+        if (game.mode !== 'playing') return;
+        game.jumpBuffer = 0.16;
+        const btn = document.getElementById('jumpBtn');
+        btn.classList.add('active');
+        setTimeout(() => btn.classList.remove('active'), 130);
+      }
+
+      function requestSlide(active) {
+        AudioEngine.unlock();
+        const btn = document.getElementById('slideBtn');
+        btn.classList.toggle('active', active);
+        if (game.mode !== 'playing') return;
+        if (active) {
+          game.slideTimer = Math.max(game.slideTimer, 0.55);
+          if (!game.player.grounded && game.player.vy < 420) game.player.vy = 480;
+          AudioEngine.play('slide');
+        }
+      }
+
+      function spawnParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const sp = 70 + Math.random() * 140;
+          game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.45, color });
+        }
+      }
+
+      function finishGame() {
+        game.mode = 'over';
+        syncRotateBanner();
+        AudioEngine.stopBgm();
+        const finalScore = Math.floor(game.score);
+        const isRecord = finalScore > game.best;
+        if (isRecord) {
+          game.best = finalScore;
+          AudioEngine.save();
+          AudioEngine.play('win');
+        } else {
+          AudioEngine.play('hit');
+        }
+        document.getElementById('endBadge').textContent = isRecord ? '🏆 رکورد جدید!' : 'پایان دور';
+        document.getElementById('endTitle').textContent = isRecord ? 'عمو صابر ترکوند!' : 'خسته نباشی عمو صابر!';
+        document.getElementById('endJoke').textContent =
+          isRecord ? 'سلطان حقوق‌بگیرها شدی!' :
+          finalScore >= 450 ? 'دست مریزاد! تورم هم نتونست جلوت رو بگیره!' :
+          finalScore >= 180 ? 'آفرین! چند تا قبض رو جا گذاشتی!' :
+          'عمو صابر! هنوز باید بیشتر تمرین کنی!';
+        document.getElementById('endScore').textContent = finalScore;
+        document.getElementById('endCoins').textContent = game.coins;
+        document.getElementById('endBest').textContent = game.best;
+        setOverlay('endOverlay');
+      }
+
+      function update(dt) {
+        if (game.mode !== 'playing') return;
+        game.elapsed += dt;
+        const speed = Math.min(500, 290 + game.elapsed * 3.8) * world.portraitFactor;
+        game.speed = speed;
+        game.scroll += speed * dt;
+        game.score += dt * 15;
+
+        if (game.invulnTimer > 0) game.invulnTimer -= dt;
+        if (game.shieldTimer > 0) game.shieldTimer -= dt;
+        if (game.magnetTimer > 0) game.magnetTimer -= dt;
+        if (game.boostJumpTimer > 0) game.boostJumpTimer -= dt;
+
+        if (game.player.grounded) game.coyoteTimer = 0.12;
+        else game.coyoteTimer = Math.max(0, game.coyoteTimer - dt);
+
+        if (game.jumpBuffer > 0) {
+          game.jumpBuffer -= dt;
+          if (game.coyoteTimer > 0) {
+            game.player.vy = game.boostJumpTimer > 0 ? -740 : -620;
+            game.player.grounded = false;
+            game.coyoteTimer = 0;
+            game.jumpBuffer = 0;
+            game.slideTimer = 0;
+            AudioEngine.play('jump');
+            spawnParticles(game.player.x, game.roadTop, '#fde047', 6);
+          }
+        }
+
+        if (game.slideTimer > 0) game.slideTimer = Math.max(0, game.slideTimer - dt);
+
+        game.player.vy += 1650 * dt;
+        game.player.y += game.player.vy * dt;
+        if (game.player.y >= game.roadTop) {
+          game.player.y = game.roadTop;
+          game.player.vy = 0;
+          game.player.grounded = true;
+        }
+        game.player.runPhase += dt * (speed / 28);
+
+        // تولید موانع با فاصله ایمن
+        game.spawnTimer -= dt;
+        const lastObs = game.obstacles[game.obstacles.length - 1];
+        const minGap = speed * (world.isPortrait ? 1.4 : 1.18);
+        if (game.spawnTimer <= 0 && (!lastObs || game.w - (lastObs.x + lastObs.w) >= minGap * 0.45)) {
+          const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
+          const spawnX = Math.max(game.w + 50, lastObs ? lastObs.x + lastObs.w + minGap : game.w + 50);
+          game.obstacles.push({
+            x: spawnX,
+            w: 84,
+            h: 64,
+            y: tpl.tall ? game.roadTop - 92 : game.roadTop,
+            tall: tpl.tall,
+            ...tpl
+          });
+          game.spawnTimer = Math.max(1.15, 1.9 - game.elapsed * 0.012) + Math.random() * 0.4;
+        }
+
+        // سکه‌ها
+        game.coinTimer -= dt;
+        if (game.coinTimer <= 0) {
+          const laneY = Math.random() < 0.5 ? game.roadTop - 30 : game.roadTop - 96;
+          game.collectibles.push({ kind: 'coin', x: game.w + 30, y: laneY, r: 16 });
+          game.coinTimer = 0.6 + Math.random() * 0.4;
+        }
+
+        // قدرت‌ها
+        game.powerTimer -= dt;
+        if (game.powerTimer <= 0) {
+          const kinds = ['magnet', 'shield', 'jump'];
+          game.collectibles.push({
+            kind: kinds[Math.floor(Math.random() * kinds.length)],
+            x: game.w + 30,
+            y: game.roadTop - 90,
+            r: 20
+          });
+          game.powerTimer = 9 + Math.random() * 4;
+        }
+
+        const pSliding = game.slideTimer > 0 && game.player.grounded;
+        const pTop = game.player.y - (pSliding ? 42 : 76);
+        const pBottom = game.player.y;
+        const pLeft = game.player.x - 22;
+        const pRight = game.player.x + 22;
+
+        for (let i = game.obstacles.length - 1; i >= 0; i--) {
+          const o = game.obstacles[i];
+          o.x -= speed * dt;
+          const oTop = o.tall ? o.y : o.y - o.h;
+          const oBottom = o.tall ? o.y + o.h : o.y;
+          const hit = pRight > o.x + 8 && pLeft < o.x + o.w - 8 && pBottom > oTop + 8 && pTop < oBottom - 8;
+
+          if (hit && game.invulnTimer <= 0) {
+            if (game.shieldTimer > 0) {
+              game.shieldTimer = 0;
+              game.invulnTimer = 0.8;
+              spawnParticles(o.x + o.w / 2, oBottom - 20, '#38bdf8', 12);
+              game.obstacles.splice(i, 1);
+              AudioEngine.play('power');
+              continue;
+            }
+            game.lives -= 1;
+            game.invulnTimer = 1.3;
+            spawnParticles(game.player.x, pTop + 20, '#ef4444', 12);
+            game.obstacles.splice(i, 1);
+            AudioEngine.play('hit');
+            if (game.lives <= 0) {
+              syncHud();
+              finishGame();
+              return;
+            }
+          }
+          if (o.x + o.w < -90) game.obstacles.splice(i, 1);
+        }
+
+        for (let i = game.collectibles.length - 1; i >= 0; i--) {
+          const c = game.collectibles[i];
+          if (game.magnetTimer > 0 && c.kind === 'coin') {
+            c.x += (game.player.x - c.x) * Math.min(1, dt * 8);
+            c.y += ((pTop + pBottom) / 2 - c.y) * Math.min(1, dt * 8);
+          } else {
+            c.x -= speed * dt;
+          }
+          const dx = c.x - game.player.x;
+          const dy = c.y - (pTop + pBottom) / 2;
+          if (dx * dx + dy * dy < (c.r + 32) ** 2) {
+            if (c.kind === 'coin') {
+              game.coins += 1;
+              game.score += 10 + (game.coins % 5 === 0 ? 50 : 0);
+              spawnParticles(c.x, c.y, '#fde047', 7);
+              AudioEngine.play('coin');
+            } else if (c.kind === 'magnet') {
+              game.magnetTimer = 7;
+              AudioEngine.play('power');
+            } else if (c.kind === 'shield') {
+              game.shieldTimer = 8;
+              AudioEngine.play('power');
+            } else {
+              game.boostJumpTimer = 7;
+              AudioEngine.play('power');
+            }
+            game.collectibles.splice(i, 1);
+            continue;
+          }
+          if (c.x < -60) game.collectibles.splice(i, 1);
+        }
+
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+
+        syncHud();
+      }
+
+      function drawCloud(x, y, s) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 22 * s, 0, Math.PI * 2);
+        ctx.arc(x + 20 * s, y - 6 * s, 26 * s, 0, Math.PI * 2);
+        ctx.arc(x + 44 * s, y, 20 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSmilingSun(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillStyle = i % 2 === 0 ? '#6ee7b7' : '#fbbf24';
+          ctx.fillRect(-5, -54, 10, 14);
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // چشم و لبخند
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-12, -6, 4, 0, Math.PI * 2);
+        ctx.arc(12, -6, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 4, 14, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, game.w, game.h);
+
+        // آسمان آبی
+        const sky = ctx.createLinearGradient(0, 0, 0, game.roadTop);
+        sky.addColorStop(0, '#38bdf8');
+        sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, game.w, game.roadTop);
+
+        drawSmilingSun(game.w * 0.22, 102);
+
+        const cOff = (game.scroll * 0.12) % 340;
+        drawCloud(game.w * 0.35 - cOff, 82, 0.9);
+        drawCloud(game.w * 0.72 - cOff, 65, 1.05);
+        drawCloud(game.w * 1.15 - cOff, 92, 0.85);
+
+        // ردیف مغازه‌های کارتونی ایرانی
+        const shopW = 165;
+        const shopH = 145;
+        const sOff = (game.scroll * 0.42) % (SHOPS.length * shopW);
+        for (let i = -1; i < Math.ceil(game.w / shopW) + SHOPS.length; i++) {
+          const idx = ((i % SHOPS.length) + SHOPS.length) % SHOPS.length;
+          const shop = SHOPS[idx];
+          const x = i * shopW - sOff;
+          const y = game.roadTop - shopH;
+
+          // درخت گرد بین مغازه‌ها
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x - 6, game.roadTop - 36, 10, 36);
+          ctx.fillStyle = '#16a34a';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x - 1, game.roadTop - 48, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // بدنه مغازه
+          ctx.fillStyle = shop.wall;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.fillRect(x + 12, y, shopW - 20, shopH);
+          ctx.strokeRect(x + 12, y, shopW - 20, shopH);
+
+          // تابلوی سفید روشن
+          ctx.fillStyle = '#fefce8';
+          ctx.beginPath();
+          ctx.roundRect(x + 22, y + 16, shopW - 40, 34, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 14px Vazirmatn, Tahoma';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(shop.title, x + 12 + (shopW - 20) / 2, y + 33);
+
+          // سایه‌بان و ویترین
+          ctx.fillStyle = shop.awning;
+          ctx.fillRect(x + 20, y + 58, shopW - 36, 16);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(x + 24, y + 82, shopW - 44, 48);
+          ctx.strokeRect(x + 24, y + 82, shopW - 44, 48);
+        }
+
+        // پیاده‌رو و خیابان
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, game.roadTop - 8, game.w, 12);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, game.roadTop + 4, game.w, game.h - game.roadTop);
+
+        ctx.fillStyle = '#facc15';
+        const dash = game.scroll % 70;
+        for (let x = -dash; x < game.w; x += 70) {
+          ctx.fillRect(x, game.roadTop + 44, 38, 7);
+        }
+
+        // سکه‌ها و قدرت‌ها
+        for (const c of game.collectibles) {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fillStyle = c.kind === 'coin' ? '#facc15' : c.kind === 'magnet' ? '#fb7185' : c.kind === 'shield' ? '#38bdf8' : '#4ade80';
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.font = '17px sans-serif';
+          ctx.fillText(c.kind === 'coin' ? '🪙' : c.kind === 'magnet' ? '🧲' : c.kind === 'shield' ? '🛡️' : '👟', c.x, c.y + 1);
+        }
+
+        // باکس موانع همراه با راهنمای کوچک بالای آن
+        for (const o of game.obstacles) {
+          const top = o.tall ? o.y : o.y - o.h;
+
+          // برچسب راهنمای کوچک بالای مانع
+          ctx.fillStyle = o.tall ? '#0284c7' : '#d97706';
+          ctx.beginPath();
+          ctx.roundRect(o.x + o.w * 0.5 - 38, top - 28, 76, 22, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 12px Vazirmatn, Tahoma';
+          ctx.fillText(o.hint, o.x + o.w * 0.5, top - 17);
+
+          // باکس مانع
+          ctx.fillStyle = o.color;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(o.x, top, o.w, o.h, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '24px sans-serif';
+          ctx.fillText(o.icon, o.x + o.w * 0.5, top + 24);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 12px Vazirmatn, Tahoma';
+          ctx.fillText(o.label, o.x + o.w * 0.5, top + o.h - 11);
+        }
+
+        // عمو صابر
+        if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
+          const p = game.player;
+          const sliding = game.slideTimer > 0 && p.grounded;
+          const bodyH = sliding ? 40 : 68;
+          const swing = sliding ? 0 : Math.sin(p.runPhase) * 13;
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x - 10, p.y - 18);
+          ctx.lineTo(p.x - 14 + swing, p.y);
+          ctx.moveTo(p.x + 10, p.y - 18);
+          ctx.lineTo(p.x + 14 - swing, p.y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(p.x - 24, p.y - bodyH, 48, bodyH - 12, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          const hy = p.y - bodyH - 12;
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath();
+          ctx.arc(p.x, hy, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, hy - 12, 18, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(p.x - 16, hy + 4, 32, 7);
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(p.x - 16, hy - 5, 13, 11);
+          ctx.strokeRect(p.x + 3, hy - 5, 13, 11);
+
+          if (game.shieldTimer > 0) {
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y - bodyH / 2, 48, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        for (const pt of game.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - 4, pt.y - 4, 8, 8);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!document.hidden) {
+          update(dt);
+          draw();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      document.getElementById('closeRotateBtn').addEventListener('click', () => {
+        game.rotateDismissed = true;
+        AudioEngine.save();
+        syncRotateBanner();
+      });
+
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('retryBtn').addEventListener('click', startGame);
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        AudioEngine.stopBgm();
+        game.mode = 'menu';
+        syncRotateBanner();
+        setOverlay('startOverlay');
+      });
+      document.getElementById('openHelpBtn').addEventListener('click', () => setOverlay('helpOverlay'));
+      document.getElementById('closeHelpBtn').addEventListener('click', () => setOverlay('startOverlay'));
+      document.getElementById('openRecordBtn').addEventListener('click', () => {
+        document.getElementById('endBadge').textContent = 'رکورد من';
+        document.getElementById('endTitle').textContent = 'بهترین رکورد عمو صابر';
+        document.getElementById('endJoke').textContent = 'رکورد فعلی شما در این مرورگر ذخیره شده است.';
+        document.getElementById('endScore').textContent = game.best;
+        document.getElementById('endCoins').textContent = game.coins;
+        document.getElementById('endBest').textContent = game.best;
+        setOverlay('endOverlay');
+      });
+
+      const refreshAudio = () => {
+        document.getElementById('toggleMusicBtn').textContent = AudioEngine.music ? 'روشن' : 'خاموش';
+        document.getElementById('toggleSfxBtn').textContent = AudioEngine.sfx ? 'روشن' : 'خاموش';
+      };
+      ['openAudioBtn', 'endAudioBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => { refreshAudio(); setOverlay('audioOverlay'); });
+      });
+      document.getElementById('closeAudioBtn').addEventListener('click', () => setOverlay('startOverlay'));
+      document.getElementById('toggleMusicBtn').addEventListener('click', () => {
+        AudioEngine.music = !AudioEngine.music;
+        AudioEngine.save();
+        refreshAudio();
+        if (AudioEngine.music && game.mode === 'playing') AudioEngine.startBgm();
+        else AudioEngine.stopBgm();
+      });
+      document.getElementById('toggleSfxBtn').addEventListener('click', () => {
+        AudioEngine.sfx = !AudioEngine.sfx;
+        AudioEngine.save();
+        refreshAudio();
+      });
+      document.getElementById('testAudioBtn').addEventListener('click', () => AudioEngine.play('coin'));
+
+      document.getElementById('pauseBtn').addEventListener('click', () => {
+        if (game.mode === 'playing') {
+          game.mode = 'paused';
+          AudioEngine.stopBgm();
+          document.getElementById('pauseBtn').textContent = '▶ ادامه';
+        } else if (game.mode === 'paused') {
+          game.mode = 'playing';
+          AudioEngine.startBgm();
+          document.getElementById('pauseBtn').textContent = '⏸ توقف';
+        }
+      });
+
+      const jumpBtn = document.getElementById('jumpBtn');
+      const slideBtn = document.getElementById('slideBtn');
+      jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestJump(); });
+      slideBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestSlide(true); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => slideBtn.addEventListener(ev, () => requestSlide(false)));
+
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (game.mode !== 'playing') return;
+        const rect = canvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX >= 0.4) requestJump();
+        else requestSlide(true);
+      }, { passive: false });
+
+      window.addEventListener('keydown', e => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'Space') requestJump();
+        else if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(true);
+        else if (e.code === 'Escape') document.getElementById('pauseBtn').click();
+      });
+      window.addEventListener('keyup', e => {
+        if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(false);
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const text = `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبارسانه @saba_rasanehh\n${GAME_URL}`;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text }); return; } catch (_) {}
+        }
+        try { await navigator.clipboard.writeText(text); alert('متن نتیجه کپی شد!'); } catch (_) {}
+      });
+
+      resize();
+      syncHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
