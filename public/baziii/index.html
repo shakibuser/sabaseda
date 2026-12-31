@@ -144,7 +144,9 @@
       white-space: nowrap;
     }
 
+    /* چپ: سر خوردن | راست: پرش */
     .controls {
+      direction: ltr;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -231,6 +233,42 @@
       font-weight: 700;
       color: #0f766e;
     }
+
+    .tg-bar {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1.5px solid #3b82f6;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .tg-bar.show { display: block; }
+
+    .tg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tg-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tg-btn.open { background: #0284c7; color: #fff; }
+    .tg-btn.copy { background: #e2e8f0; color: #0f172a; }
 
     .btn-primary {
       width: 100%;
@@ -362,6 +400,15 @@
           <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
           <h1>عمو صابر</h1>
           <p class="subtitle">حقوقمو نگه دار! — ۳۰ ثانیه بخند، رکورد بزن!</p>
+
+          <div class="tg-bar" id="tgBar">
+            <div>📱 در مرورگر داخلی تلگرام هستید؛ برای روان‌تر شدن صدا و لمس، در مرورگر گوشی باز کنید و تیک <em>Desktop site</em> را خاموش نگه دارید.</div>
+            <div class="tg-actions">
+              <button class="tg-btn open" id="openExtBrowserBtn" type="button">🌐 باز کردن در مرورگر</button>
+              <button class="tg-btn copy" id="copyGameLinkBtn" type="button">📋 کپی لینک</button>
+            </div>
+          </div>
+
           <button class="btn-primary" id="startBtn" type="button">بزن بریم! 🚀</button>
           <div class="btn-row">
             <button class="btn-sec" id="openHelpBtn" type="button">📘 راهنما</button>
@@ -370,7 +417,7 @@
           </div>
           <div class="help-box">
             <strong>کنترل سریع و واضح:</strong><br />
-            • <strong>موبایل:</strong> دکمه‌های بزرگ پایین (چپ: سر خوردن، راست: پرش) یا لمس صفحه.<br />
+            • <strong>موبایل:</strong> چپ: سر خوردن ⬇️ | راست: پرش ⬆️ (یا لمس مستقیم صفحه).<br />
             • <strong>کامپیوتر:</strong> کلیدهای <strong>↑ / ↓</strong> یا <strong>← / →</strong> و <strong>Space</strong>.
           </div>
           <div class="footer-brand">
@@ -384,8 +431,8 @@
         <div class="card">
           <h2>راهنمای سریع عمو صابر</h2>
           <div class="help-box">
-            • با پرش از روی قبض‌ها و تورم عبور کنید.<br />
-            • با سر خوردن زیر موانع بلند رد شوید.<br />
+            • با پرش (راست ⬆️) از روی قبض‌ها و سبد خرید عبور کنید.<br />
+            • با سر خوردن (چپ ⬇️) زیر تورم و تابلوهای بلند رد شوید.<br />
             • هر سکه ۱۰ امتیاز و هر ۵ سکه ۵۰ امتیاز جایزه دارد.<br />
             • قدرت‌ها: 🧲 آهنربا، 🛡️ سپر طلایی، 👟 کفش پرشی.<br />
             • در حالت عمودی گوشی، سرعت و فاصله موانع به‌طور خودکار متعادل می‌شوند.
@@ -445,11 +492,50 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'amoo_saber_state_v3';
+      const GAME_URL = 'https://sabaseda.ir/public/baziii/';
+      const STORAGE_KEY = 'amoo_saber_state_v4';
       const stateStore = (() => {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
         catch (_) { return {}; }
       })();
+
+      // تشخیص تلگرام و اقدامات مرورگر بیرونی
+      const ua = navigator.userAgent || '';
+      const isTelegram = /Telegram/i.test(ua) || Boolean(window.Telegram && window.Telegram.WebApp);
+      const tgBar = document.getElementById('tgBar');
+      const openExtBrowserBtn = document.getElementById('openExtBrowserBtn');
+      const copyGameLinkBtn = document.getElementById('copyGameLinkBtn');
+      if (tgBar && isTelegram) tgBar.classList.add('show');
+
+      async function copyGameLink() {
+        try {
+          await navigator.clipboard.writeText(GAME_URL);
+          if (copyGameLinkBtn) copyGameLinkBtn.textContent = '✅ کپی شد';
+        } catch (_) {
+          const inp = document.createElement('input');
+          inp.value = GAME_URL;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand('copy');
+          inp.remove();
+          if (copyGameLinkBtn) copyGameLinkBtn.textContent = '✅ کپی شد';
+        }
+      }
+
+      if (copyGameLinkBtn) copyGameLinkBtn.addEventListener('click', copyGameLink);
+      if (openExtBrowserBtn) {
+        openExtBrowserBtn.addEventListener('click', async () => {
+          await copyGameLink();
+          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === 'function') {
+            window.Telegram.WebApp.openLink(GAME_URL, { try_instant_view: false });
+            return;
+          }
+          const win = window.open(GAME_URL, '_blank', 'noopener,noreferrer');
+          if (!win) {
+            alert('لینک بازی کپی شد. از منوی سه‌نقطه تلگرام Open in Browser را بزنید یا لینک را در Chrome جایگذاری کنید.');
+          }
+        });
+      }
 
       const AudioEngine = {
         ctx: null,
@@ -772,7 +858,6 @@
         }
         game.player.runPhase += dt * (effectiveSpeed / 30);
 
-        // Obstacles with reaction-time spacing
         game.spawnTimer -= dt;
         const lastObs = game.obstacles[game.obstacles.length - 1];
         const reactionSeconds = world.isPortrait ? 1.35 : 1.15;
@@ -912,221 +997,4 @@
           ctx.fillStyle = '#bae6fd';
           ctx.fillRect(x, game.groundY - 95, 110, 95);
           ctx.fillStyle = '#0284c7';
-          ctx.fillRect(x + 16, game.groundY - 72, 22, 24);
-          ctx.fillRect(x + 56, game.groundY - 72, 22, 24);
-        }
-
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, game.groundY, game.w, game.h - game.groundY);
-        ctx.fillStyle = '#f8fafc';
-        const dash = (game.scroll * 0.9) % 60;
-        for (let x = -dash; x < game.w; x += 60) {
-          ctx.fillRect(x, game.groundY + 14, 34, 6);
-        }
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (const o of game.obstacles) {
-          const top = o.tall ? o.y : o.y - o.h;
-          ctx.fillStyle = o.color;
-          ctx.beginPath();
-          ctx.roundRect(o.x, top, o.w, o.h, 10);
-          ctx.fill();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 13px Vazirmatn, Tahoma';
-          ctx.fillText(o.label, o.x + o.w / 2, top + o.h / 2);
-        }
-
-        for (const c of game.collectibles) {
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-          ctx.fillStyle = c.kind === 'coin' ? '#facc15' : c.kind === 'magnet' ? '#fb7185' : c.kind === 'shield' ? '#38bdf8' : '#4ade80';
-          ctx.fill();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.font = '16px sans-serif';
-          ctx.fillText(c.kind === 'coin' ? '🪙' : c.kind === 'magnet' ? '🧲' : c.kind === 'shield' ? '🛡️' : '👟', c.x, c.y + 1);
-        }
-
-        if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
-          const p = game.player;
-          const sliding = game.slideTimer > 0 && p.grounded;
-          const bodyH = sliding ? 38 : 66;
-          const legSwing = sliding ? 0 : Math.sin(p.runPhase) * 11;
-
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 8;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p.x - 10, p.y - 18);
-          ctx.lineTo(p.x - 12 + legSwing, p.y);
-          ctx.moveTo(p.x + 10, p.y - 18);
-          ctx.lineTo(p.x + 12 - legSwing, p.y);
-          ctx.stroke();
-
-          ctx.fillStyle = '#0f766e';
-          ctx.beginPath();
-          ctx.roundRect(p.x - 22, p.y - bodyH, 44, bodyH - 12, 12);
-          ctx.fill();
-
-          const hy = p.y - bodyH - 12;
-          ctx.fillStyle = '#fed7aa';
-          ctx.beginPath();
-          ctx.arc(p.x, hy, 20, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.beginPath();
-          ctx.arc(p.x, hy - 11, 16, Math.PI, Math.PI * 2);
-          ctx.fill();
-          ctx.fillRect(p.x - 14, hy + 4, 28, 6);
-
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(p.x - 14, hy - 5, 11, 10);
-          ctx.strokeRect(p.x + 3, hy - 5, 11, 10);
-
-          if (game.shieldTimer > 0) {
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y - bodyH / 2, 46, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-
-        for (const pt of game.particles) {
-          ctx.globalAlpha = Math.max(0, pt.life * 2);
-          ctx.fillStyle = pt.color;
-          ctx.fillRect(pt.x - 4, pt.y - 4, 8, 8);
-        }
-        ctx.globalAlpha = 1;
-
-        if (game.mode === 'playing' && game.hintTimer > 0 && rotateBanner.classList.contains('hidden')) {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-          ctx.beginPath();
-          ctx.roundRect(game.w * 0.5 - 165, 14, 330, 42, 12);
-          ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 15px Vazirmatn, Tahoma';
-          ctx.fillText('⬆️ پرش از روی قبض‌ها  |  ⬇️ سر خوردن زیر موانع', game.w * 0.5, 35);
-        }
-      }
-
-      let lastTime = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        if (!document.hidden) {
-          update(dt);
-          draw();
-        }
-        requestAnimationFrame(loop);
-      }
-
-      window.addEventListener('resize', resize);
-      document.getElementById('closeRotateBtn').addEventListener('click', () => {
-        game.rotateDismissed = true;
-        AudioEngine.save();
-        syncRotateBanner();
-      });
-
-      document.getElementById('startBtn').addEventListener('click', startGame);
-      document.getElementById('retryBtn').addEventListener('click', startGame);
-      document.getElementById('homeBtn').addEventListener('click', () => {
-        AudioEngine.stopBgm();
-        game.mode = 'menu';
-        syncRotateBanner();
-        setOverlay('startOverlay');
-      });
-      document.getElementById('openHelpBtn').addEventListener('click', () => setOverlay('helpOverlay'));
-      document.getElementById('closeHelpBtn').addEventListener('click', () => setOverlay('startOverlay'));
-      document.getElementById('openRecordBtn').addEventListener('click', () => {
-        document.getElementById('endBadge').textContent = 'رکورد من';
-        document.getElementById('endTitle').textContent = 'بهترین رکورد عمو صابر';
-        document.getElementById('endJoke').textContent = 'رکورد فعلی شما در این مرورگر ذخیره شده است.';
-        document.getElementById('endScore').textContent = game.best;
-        document.getElementById('endCoins').textContent = game.coins;
-        document.getElementById('endBest').textContent = game.best;
-        setOverlay('endOverlay');
-      });
-
-      const refreshAudioUi = () => {
-        document.getElementById('toggleMusicBtn').textContent = AudioEngine.music ? 'روشن' : 'خاموش';
-        document.getElementById('toggleSfxBtn').textContent = AudioEngine.sfx ? 'روشن' : 'خاموش';
-      };
-      ['openAudioBtn', 'endAudioBtn'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => { refreshAudioUi(); setOverlay('audioOverlay'); });
-      });
-      document.getElementById('closeAudioBtn').addEventListener('click', () => setOverlay('startOverlay'));
-      document.getElementById('toggleMusicBtn').addEventListener('click', () => {
-        AudioEngine.music = !AudioEngine.music;
-        AudioEngine.save();
-        refreshAudioUi();
-        if (AudioEngine.music && game.mode === 'playing') AudioEngine.startBgm();
-        else AudioEngine.stopBgm();
-      });
-      document.getElementById('toggleSfxBtn').addEventListener('click', () => {
-        AudioEngine.sfx = !AudioEngine.sfx;
-        AudioEngine.save();
-        refreshAudioUi();
-      });
-      document.getElementById('testAudioBtn').addEventListener('click', () => AudioEngine.play('coin'));
-
-      document.getElementById('pauseBtn').addEventListener('click', () => {
-        if (game.mode === 'playing') {
-          game.mode = 'paused';
-          AudioEngine.stopBgm();
-          document.getElementById('pauseBtn').textContent = '▶ ادامه';
-        } else if (game.mode === 'paused') {
-          game.mode = 'playing';
-          AudioEngine.startBgm();
-          document.getElementById('pauseBtn').textContent = '⏸ مکث';
-        }
-      });
-
-      const jumpBtn = document.getElementById('jumpBtn');
-      const slideBtn = document.getElementById('slideBtn');
-      jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestJump(); });
-      slideBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestSlide(true); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => slideBtn.addEventListener(ev, () => requestSlide(false)));
-
-      canvas.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (game.mode !== 'playing') return;
-        const rect = canvas.getBoundingClientRect();
-        const relX = (e.clientX - rect.left) / rect.width;
-        if (relX >= 0.35) requestJump();
-        else requestSlide(true);
-      }, { passive: false });
-
-      window.addEventListener('keydown', e => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-        if (e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'Space') requestJump();
-        else if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(true);
-        else if (e.code === 'Escape') document.getElementById('pauseBtn').click();
-      });
-      window.addEventListener('keyup', e => {
-        if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(false);
-      });
-
-      document.getElementById('shareBtn').addEventListener('click', async () => {
-        const text = `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبارسانه @saba_rasanehh\nhttps://github.com/shakibuser/sabaseda/tree/main/public/baziii`;
-        if (navigator.share) {
-          try { await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text }); return; } catch (_) {}
-        }
-        try { await navigator.clipboard.writeText(text); alert('متن نتیجه کپی شد!'); } catch (_) {}
-      });
-
-      resize();
-      syncHud();
-      requestAnimationFrame(loop);
-    })();
-  </script>
-</body>
-</html>
+          ctx.fillRect(x + 16, game.groundY - 72,
