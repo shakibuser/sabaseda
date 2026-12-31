@@ -60,7 +60,6 @@
       touch-action: none;
     }
 
-    /* HUD کپسولی الهام‌گرفته از نسخه اولیه */
     .hud-layer {
       position: absolute;
       top: 10px;
@@ -106,7 +105,6 @@
       box-shadow: 0 2px 0 #0f172a;
     }
 
-    /* دکمه‌های گرد بزرگ پایین (چپ: سر بخور | راست: بپر!) */
     .round-controls {
       position: absolute;
       bottom: 12px;
@@ -413,7 +411,6 @@
 
       <canvas id="gameCanvas"></canvas>
 
-      <!-- چپ: سر بخور | راست: بپر! -->
       <div class="round-controls">
         <button class="round-btn slide" id="slideBtn" type="button" aria-label="سر بخور">
           <span class="round-icon">↓</span>
@@ -516,13 +513,12 @@
   <script>
     (() => {
       const GAME_URL = 'https://sabaseda.ir/public/baziii/';
-      const STORAGE_KEY = 'amoo_saber_classic_v1';
+      const STORAGE_KEY = 'amoo_saber_physics_v2';
       const store = (() => {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
         catch (_) { return {}; }
       })();
 
-      // تشخیص تلگرام
       const ua = navigator.userAgent || '';
       const isTelegram = /Telegram/i.test(ua) || Boolean(window.Telegram && window.Telegram.WebApp);
       const tgBar = document.getElementById('tgBar');
@@ -546,7 +542,6 @@
         window.open(GAME_URL, '_blank', 'noopener,noreferrer');
       });
 
-      // موتور صوتی Web Audio
       const AudioEngine = {
         ctx: null,
         master: null,
@@ -833,7 +828,7 @@
         if (game.jumpBuffer > 0) {
           game.jumpBuffer -= dt;
           if (game.coyoteTimer > 0) {
-            game.player.vy = game.boostJumpTimer > 0 ? -740 : -620;
+            game.player.vy = game.boostJumpTimer > 0 ? -760 : -660;
             game.player.grounded = false;
             game.coyoteTimer = 0;
             game.jumpBuffer = 0;
@@ -854,57 +849,65 @@
         }
         game.player.runPhase += dt * (speed / 28);
 
-        // تولید موانع با فاصله ایمن
+        // تولید موانع با فاصله ایمن و تونل سر خوردن تضمین‌شده
         game.spawnTimer -= dt;
         const lastObs = game.obstacles[game.obstacles.length - 1];
         const minGap = speed * (world.isPortrait ? 1.4 : 1.18);
         if (game.spawnTimer <= 0 && (!lastObs || game.w - (lastObs.x + lastObs.w) >= minGap * 0.45)) {
           const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
           const spawnX = Math.max(game.w + 50, lastObs ? lastObs.x + lastObs.w + minGap : game.w + 50);
+          const h = tpl.tall ? 62 : 54;
+          // y همواره لبه بالایی باکس است؛ در حالت tall لبه‌ی پایین روی roadTop - 52 می‌نشیند تا ۱۴px فضای خالی بالای سر بماند
+          const y = tpl.tall ? game.roadTop - 52 - h : game.roadTop - h;
           game.obstacles.push({
             x: spawnX,
-            w: 84,
-            h: 64,
-            y: tpl.tall ? game.roadTop - 92 : game.roadTop,
+            w: 80,
+            h,
+            y,
             tall: tpl.tall,
             ...tpl
           });
           game.spawnTimer = Math.max(1.15, 1.9 - game.elapsed * 0.012) + Math.random() * 0.4;
         }
 
-        // سکه‌ها
         game.coinTimer -= dt;
         if (game.coinTimer <= 0) {
-          const laneY = Math.random() < 0.5 ? game.roadTop - 30 : game.roadTop - 96;
+          const laneY = Math.random() < 0.5 ? game.roadTop - 28 : game.roadTop - 102;
           game.collectibles.push({ kind: 'coin', x: game.w + 30, y: laneY, r: 16 });
           game.coinTimer = 0.6 + Math.random() * 0.4;
         }
 
-        // قدرت‌ها
         game.powerTimer -= dt;
         if (game.powerTimer <= 0) {
           const kinds = ['magnet', 'shield', 'jump'];
           game.collectibles.push({
             kind: kinds[Math.floor(Math.random() * kinds.length)],
             x: game.w + 30,
-            y: game.roadTop - 90,
+            y: game.roadTop - 98,
             r: 20
           });
           game.powerTimer = 9 + Math.random() * 4;
         }
 
+        // هیت‌باکس بخشنده و هم‌راستا با ظاهر کاراکتر
         const pSliding = game.slideTimer > 0 && game.player.grounded;
-        const pTop = game.player.y - (pSliding ? 42 : 76);
+        const pH = pSliding ? 38 : 74;
+        const pTop = game.player.y - pH;
         const pBottom = game.player.y;
-        const pLeft = game.player.x - 22;
-        const pRight = game.player.x + 22;
+        const pLeft = game.player.x - 16;
+        const pRight = game.player.x + 16;
 
         for (let i = game.obstacles.length - 1; i >= 0; i--) {
           const o = game.obstacles[i];
           o.x -= speed * dt;
-          const oTop = o.tall ? o.y : o.y - o.h;
-          const oBottom = o.tall ? o.y + o.h : o.y;
-          const hit = pRight > o.x + 8 && pLeft < o.x + o.w - 8 && pBottom > oTop + 8 && pTop < oBottom - 8;
+
+          const padX = 10;
+          const padY = 8;
+          const oTop = o.y + padY;
+          const oBottom = o.y + o.h - (o.tall ? 0 : padY);
+          const oLeft = o.x + padX;
+          const oRight = o.x + o.w - padX;
+          const hit = pRight > oLeft && pLeft < oRight && pBottom > oTop && pTop < oBottom;
 
           if (hit && game.invulnTimer <= 0) {
             if (game.shieldTimer > 0) {
@@ -997,7 +1000,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // چشم و لبخند
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.arc(-12, -6, 4, 0, Math.PI * 2);
@@ -1012,7 +1014,6 @@
       function draw() {
         ctx.clearRect(0, 0, game.w, game.h);
 
-        // آسمان آبی
         const sky = ctx.createLinearGradient(0, 0, 0, game.roadTop);
         sky.addColorStop(0, '#38bdf8');
         sky.addColorStop(1, '#bae6fd');
@@ -1026,7 +1027,6 @@
         drawCloud(game.w * 0.72 - cOff, 65, 1.05);
         drawCloud(game.w * 1.15 - cOff, 92, 0.85);
 
-        // ردیف مغازه‌های کارتونی ایرانی
         const shopW = 165;
         const shopH = 145;
         const sOff = (game.scroll * 0.42) % (SHOPS.length * shopW);
@@ -1036,7 +1036,6 @@
           const x = i * shopW - sOff;
           const y = game.roadTop - shopH;
 
-          // درخت گرد بین مغازه‌ها
           ctx.fillStyle = '#78350f';
           ctx.fillRect(x - 6, game.roadTop - 36, 10, 36);
           ctx.fillStyle = '#16a34a';
@@ -1047,14 +1046,12 @@
           ctx.fill();
           ctx.stroke();
 
-          // بدنه مغازه
           ctx.fillStyle = shop.wall;
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
           ctx.fillRect(x + 12, y, shopW - 20, shopH);
           ctx.strokeRect(x + 12, y, shopW - 20, shopH);
 
-          // تابلوی سفید روشن
           ctx.fillStyle = '#fefce8';
           ctx.beginPath();
           ctx.roundRect(x + 22, y + 16, shopW - 40, 34, 8);
@@ -1067,7 +1064,6 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(shop.title, x + 12 + (shopW - 20) / 2, y + 33);
 
-          // سایه‌بان و ویترین
           ctx.fillStyle = shop.awning;
           ctx.fillRect(x + 20, y + 58, shopW - 36, 16);
           ctx.fillStyle = '#bae6fd';
@@ -1075,7 +1071,6 @@
           ctx.strokeRect(x + 24, y + 82, shopW - 44, 48);
         }
 
-        // پیاده‌رو و خیابان
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(0, game.roadTop - 8, game.w, 12);
         ctx.fillStyle = '#334155';
@@ -1087,7 +1082,6 @@
           ctx.fillRect(x, game.roadTop + 44, 38, 7);
         }
 
-        // سکه‌ها و قدرت‌ها
         for (const c of game.collectibles) {
           ctx.beginPath();
           ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -1100,11 +1094,8 @@
           ctx.fillText(c.kind === 'coin' ? '🪙' : c.kind === 'magnet' ? '🧲' : c.kind === 'shield' ? '🛡️' : '👟', c.x, c.y + 1);
         }
 
-        // باکس موانع همراه با راهنمای کوچک بالای آن
         for (const o of game.obstacles) {
-          const top = o.tall ? o.y : o.y - o.h;
-
-          // برچسب راهنمای کوچک بالای مانع
+          const top = o.y;
           ctx.fillStyle = o.tall ? '#0284c7' : '#d97706';
           ctx.beginPath();
           ctx.roundRect(o.x + o.w * 0.5 - 38, top - 28, 76, 22, 6);
@@ -1113,7 +1104,6 @@
           ctx.font = '800 12px Vazirmatn, Tahoma';
           ctx.fillText(o.hint, o.x + o.w * 0.5, top - 17);
 
-          // باکس مانع
           ctx.fillStyle = o.color;
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
@@ -1122,27 +1112,26 @@
           ctx.fill();
           ctx.stroke();
 
-          ctx.font = '24px sans-serif';
-          ctx.fillText(o.icon, o.x + o.w * 0.5, top + 24);
+          ctx.font = '22px sans-serif';
+          ctx.fillText(o.icon, o.x + o.w * 0.5, top + 21);
           ctx.fillStyle = '#0f172a';
-          ctx.font = '900 12px Vazirmatn, Tahoma';
+          ctx.font = '900 11px Vazirmatn, Tahoma';
           ctx.fillText(o.label, o.x + o.w * 0.5, top + o.h - 11);
         }
 
-        // عمو صابر
         if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
           const p = game.player;
           const sliding = game.slideTimer > 0 && p.grounded;
-          const bodyH = sliding ? 40 : 68;
-          const swing = sliding ? 0 : Math.sin(p.runPhase) * 13;
+          const bodyH = sliding ? 34 : 64;
+          const swing = sliding ? 0 : Math.sin(p.runPhase) * 12;
 
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 8;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(p.x - 10, p.y - 18);
+          ctx.moveTo(p.x - 10, p.y - 16);
           ctx.lineTo(p.x - 14 + swing, p.y);
-          ctx.moveTo(p.x + 10, p.y - 18);
+          ctx.moveTo(p.x + 10, p.y - 16);
           ctx.lineTo(p.x + 14 - swing, p.y);
           ctx.stroke();
 
@@ -1150,33 +1139,33 @@
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.roundRect(p.x - 24, p.y - bodyH, 48, bodyH - 12, 14);
+          ctx.roundRect(p.x - 22, p.y - bodyH, 44, bodyH - 12, 12);
           ctx.fill();
           ctx.stroke();
 
-          const hy = p.y - bodyH - 12;
+          const hy = sliding ? p.y - bodyH - 2 : p.y - bodyH - 10;
           ctx.fillStyle = '#fed7aa';
           ctx.beginPath();
-          ctx.arc(p.x, hy, 22, 0, Math.PI * 2);
+          ctx.arc(p.x, hy, 16, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(p.x, hy - 12, 18, Math.PI, Math.PI * 2);
+          ctx.arc(p.x, hy - 9, 13, Math.PI, Math.PI * 2);
           ctx.fill();
-          ctx.fillRect(p.x - 16, hy + 4, 32, 7);
+          ctx.fillRect(p.x - 12, hy + 3, 24, 5);
 
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(p.x - 16, hy - 5, 13, 11);
-          ctx.strokeRect(p.x + 3, hy - 5, 13, 11);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(p.x - 12, hy - 4, 9, 8);
+          ctx.strokeRect(p.x + 3, hy - 4, 9, 8);
 
           if (game.shieldTimer > 0) {
             ctx.strokeStyle = '#0284c7';
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.arc(p.x, p.y - bodyH / 2, 48, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y - bodyH / 2, 46, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
