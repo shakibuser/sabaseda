@@ -11,7 +11,6 @@
       --ink: #0f172a;
       --card: rgba(255, 255, 255, 0.97);
       --accent: #f59e0b;
-      --accent-dark: #b45309;
     }
 
     * {
@@ -424,7 +423,7 @@
 
       <div class="overlay" id="startOverlay">
         <div class="card">
-          <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
+          <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span> • v2026.12.31.4</div>
           <h1>عمو صابر</h1>
           <p class="subtitle">حقوقمو نگه دار! — ۳۰ ثانیه بخند، رکورد بزن!</p>
 
@@ -457,8 +456,8 @@
         <div class="card">
           <h2>راهنمای عمو صابر</h2>
           <div class="help-box">
-            • با <strong>بپر!</strong> از روی قبض‌ها و سبد خرید عبور کنید.<br />
-            • با <strong>سر بخور</strong> زیر تورم و تابلوهای بلند رد شوید.<br />
+            • با <strong>بپر!</strong> از روی قبض‌ها و نسخه دارو عبور کنید.<br />
+            • با <strong>سر بخور</strong> زیر سبد خرید، تورم و حقوق واریز نشده رد شوید.<br />
             • هر سکه ۱۰ امتیاز و هر ۵ سکه ۵۰ امتیاز جایزه دارد.<br />
             • قدرت‌ها: 🧲 آهنربا، 🛡️ سپر طلایی، 👟 کفش پرشی.
           </div>
@@ -512,7 +511,7 @@
 
   <script>
     (() => {
-      const BUILD_VERSION = '2026.12.31.3';
+      const BUILD_VERSION = '2026.12.31.4';
       const GUARD_KEY = 'saba_reload_guard_' + BUILD_VERSION;
 
       try {
@@ -543,8 +542,8 @@
     })();
 
     (() => {
-      const GAME_URL = 'https://sabaseda.ir/public/baziii/';
-      const STORAGE_KEY = 'amoo_saber_physics_v2';
+      const GAME_URL = 'https://sabaseda.ir/baziii/';
+      const STORAGE_KEY = 'amoo_saber_physics_v3';
       const store = (() => {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
         catch (_) { return {}; }
@@ -694,7 +693,7 @@
         w: 900,
         h: 520,
         roadTop: 390,
-        speed: 290,
+        speed: 280,
         score: 0,
         coins: 0,
         lives: 3,
@@ -733,7 +732,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         world.isPortrait = game.h > game.w * 1.05;
-        world.portraitFactor = world.isPortrait ? 0.82 : 1;
+        world.portraitFactor = world.isPortrait ? 0.84 : 1;
         game.roadTop = Math.round(game.h * 0.74);
         game.player.x = Math.max(76, Math.min(170, game.w * 0.17));
         if (game.player.grounded) game.player.y = game.roadTop;
@@ -756,7 +755,7 @@
       function startGame() {
         AudioEngine.unlock();
         game.mode = 'playing';
-        game.speed = 290;
+        game.speed = 280;
         game.score = 0;
         game.coins = 0;
         game.lives = 3;
@@ -788,7 +787,7 @@
       function requestJump() {
         AudioEngine.unlock();
         if (game.mode !== 'playing') return;
-        game.jumpBuffer = 0.16;
+        game.jumpBuffer = 0.18;
         const btn = document.getElementById('jumpBtn');
         btn.classList.add('active');
         setTimeout(() => btn.classList.remove('active'), 130);
@@ -800,8 +799,8 @@
         btn.classList.toggle('active', active);
         if (game.mode !== 'playing') return;
         if (active) {
-          game.slideTimer = Math.max(game.slideTimer, 0.55);
-          if (!game.player.grounded && game.player.vy < 420) game.player.vy = 480;
+          game.slideTimer = Math.max(game.slideTimer, 0.65);
+          if (!game.player.grounded && game.player.vy < 440) game.player.vy = 500;
           AudioEngine.play('slide');
         }
       }
@@ -843,7 +842,7 @@
       function update(dt) {
         if (game.mode !== 'playing') return;
         game.elapsed += dt;
-        const speed = Math.min(500, 290 + game.elapsed * 3.8) * world.portraitFactor;
+        const speed = Math.min(480, 280 + game.elapsed * 3.5) * world.portraitFactor;
         game.speed = speed;
         game.scroll += speed * dt;
         game.score += dt * 15;
@@ -853,13 +852,13 @@
         if (game.magnetTimer > 0) game.magnetTimer -= dt;
         if (game.boostJumpTimer > 0) game.boostJumpTimer -= dt;
 
-        if (game.player.grounded) game.coyoteTimer = 0.12;
+        if (game.player.grounded) game.coyoteTimer = 0.14;
         else game.coyoteTimer = Math.max(0, game.coyoteTimer - dt);
 
         if (game.jumpBuffer > 0) {
           game.jumpBuffer -= dt;
           if (game.coyoteTimer > 0) {
-            game.player.vy = game.boostJumpTimer > 0 ? -760 : -660;
+            game.player.vy = game.boostJumpTimer > 0 ? -790 : -690;
             game.player.grounded = false;
             game.coyoteTimer = 0;
             game.jumpBuffer = 0;
@@ -882,26 +881,26 @@
 
         game.spawnTimer -= dt;
         const lastObs = game.obstacles[game.obstacles.length - 1];
-        const minGap = speed * (world.isPortrait ? 1.4 : 1.18);
-        if (game.spawnTimer <= 0 && (!lastObs || game.w - (lastObs.x + lastObs.w) >= minGap * 0.45)) {
+        const minGap = speed * (world.isPortrait ? 1.55 : 1.25);
+        if (game.spawnTimer <= 0 && (!lastObs || game.w - (lastObs.x + lastObs.w) >= minGap * 0.5)) {
           const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
           const spawnX = Math.max(game.w + 50, lastObs ? lastObs.x + lastObs.w + minGap : game.w + 50);
-          const h = tpl.tall ? 62 : 54;
-          const y = tpl.tall ? game.roadTop - 52 - h : game.roadTop - h;
+          const h = tpl.tall ? 60 : 52;
+          const y = tpl.tall ? game.roadTop - 54 - h : game.roadTop - h;
           game.obstacles.push({
             x: spawnX,
-            w: 80,
+            w: 84,
             h,
             y,
             tall: tpl.tall,
             ...tpl
           });
-          game.spawnTimer = Math.max(1.15, 1.9 - game.elapsed * 0.012) + Math.random() * 0.4;
+          game.spawnTimer = Math.max(1.25, 2.0 - game.elapsed * 0.01) + Math.random() * 0.4;
         }
 
         game.coinTimer -= dt;
         if (game.coinTimer <= 0) {
-          const laneY = Math.random() < 0.5 ? game.roadTop - 28 : game.roadTop - 102;
+          const laneY = Math.random() < 0.5 ? game.roadTop - 28 : game.roadTop - 108;
           game.collectibles.push({ kind: 'coin', x: game.w + 30, y: laneY, r: 16 });
           game.coinTimer = 0.6 + Math.random() * 0.4;
         }
@@ -912,24 +911,24 @@
           game.collectibles.push({
             kind: kinds[Math.floor(Math.random() * kinds.length)],
             x: game.w + 30,
-            y: game.roadTop - 98,
+            y: game.roadTop - 104,
             r: 20
           });
           game.powerTimer = 9 + Math.random() * 4;
         }
 
         const pSliding = game.slideTimer > 0 && game.player.grounded;
-        const pH = pSliding ? 38 : 74;
+        const pH = pSliding ? 34 : 72;
         const pTop = game.player.y - pH;
         const pBottom = game.player.y;
-        const pLeft = game.player.x - 16;
-        const pRight = game.player.x + 16;
+        const pLeft = game.player.x - 15;
+        const pRight = game.player.x + 15;
 
         for (let i = game.obstacles.length - 1; i >= 0; i--) {
           const o = game.obstacles[i];
           o.x -= speed * dt;
 
-          const padX = 10;
+          const padX = 12;
           const padY = 8;
           const oTop = o.y + padY;
           const oBottom = o.y + o.h - (o.tall ? 0 : padY);
@@ -1126,7 +1125,7 @@
           const top = o.y;
           ctx.fillStyle = o.tall ? '#0284c7' : '#d97706';
           ctx.beginPath();
-          ctx.roundRect(o.x + o.w * 0.5 - 38, top - 28, 76, 22, 6);
+          ctx.roundRect(o.x + o.w * 0.5 - 40, top - 28, 80, 22, 6);
           ctx.fill();
           ctx.fillStyle = '#ffffff';
           ctx.font = '800 12px Vazirmatn, Tahoma';
@@ -1141,7 +1140,7 @@
           ctx.stroke();
 
           ctx.font = '22px sans-serif';
-          ctx.fillText(o.icon, o.x + o.w * 0.5, top + 21);
+          ctx.fillText(o.icon, o.x + o.w * 0.5, top + 20);
           ctx.fillStyle = '#0f172a';
           ctx.font = '900 11px Vazirmatn, Tahoma';
           ctx.fillText(o.label, o.x + o.w * 0.5, top + o.h - 11);
@@ -1150,16 +1149,16 @@
         if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
           const p = game.player;
           const sliding = game.slideTimer > 0 && p.grounded;
-          const bodyH = sliding ? 34 : 64;
+          const bodyH = sliding ? 30 : 62;
           const swing = sliding ? 0 : Math.sin(p.runPhase) * 12;
 
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 8;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(p.x - 10, p.y - 16);
+          ctx.moveTo(p.x - 10, p.y - 14);
           ctx.lineTo(p.x - 14 + swing, p.y);
-          ctx.moveTo(p.x + 10, p.y - 16);
+          ctx.moveTo(p.x + 10, p.y - 14);
           ctx.lineTo(p.x + 14 - swing, p.y);
           ctx.stroke();
 
@@ -1167,27 +1166,27 @@
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.roundRect(p.x - 22, p.y - bodyH, 44, bodyH - 12, 12);
+          ctx.roundRect(p.x - 22, p.y - bodyH, 44, bodyH - 10, 12);
           ctx.fill();
           ctx.stroke();
 
-          const hy = sliding ? p.y - bodyH - 2 : p.y - bodyH - 10;
+          const hy = sliding ? p.y - bodyH - 4 : p.y - bodyH - 10;
           ctx.fillStyle = '#fed7aa';
           ctx.beginPath();
-          ctx.arc(p.x, hy, 16, 0, Math.PI * 2);
+          ctx.arc(p.x, hy, 15, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(p.x, hy - 9, 13, Math.PI, Math.PI * 2);
+          ctx.arc(p.x, hy - 8, 12, Math.PI, Math.PI * 2);
           ctx.fill();
-          ctx.fillRect(p.x - 12, hy + 3, 24, 5);
+          ctx.fillRect(p.x - 11, hy + 3, 22, 4);
 
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 2;
-          ctx.strokeRect(p.x - 12, hy - 4, 9, 8);
-          ctx.strokeRect(p.x + 3, hy - 4, 9, 8);
+          ctx.strokeRect(p.x - 11, hy - 4, 8, 8);
+          ctx.strokeRect(p.x + 3, hy - 4, 8, 8);
 
           if (game.shieldTimer > 0) {
             ctx.strokeStyle = '#0284c7';
