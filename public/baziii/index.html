@@ -15,8 +15,6 @@
       --muted: #475569;
       --accent: #f59e0b;
       --accent-dark: #b45309;
-      --ok: #16a34a;
-      --danger: #dc2626;
       --touch-bg: rgba(15, 23, 42, 0.88);
     }
 
@@ -41,7 +39,7 @@
       position: relative;
       width: 100%;
       height: 100dvh;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -54,7 +52,7 @@
       grid-template-columns: repeat(4, 1fr) auto;
       gap: 6px;
       align-items: center;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.75);
       border: 2px solid rgba(255, 255, 255, 0.18);
       border-radius: 16px;
       padding: 8px 10px;
@@ -109,6 +107,43 @@
       touch-action: none;
     }
 
+    .rotate-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      border: 1.5px solid rgba(253, 224, 71, 0.75);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .rotate-banner.hidden {
+      display: none;
+    }
+
+    .rotate-close {
+      border: 0;
+      border-radius: 10px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -142,13 +177,8 @@
       color: #0f172a;
     }
 
-    .pad-btn.jump {
-      border-color: #fde047;
-    }
-
-    .pad-btn.slide {
-      border-color: #7dd3fc;
-    }
+    .pad-btn.jump { border-color: #fde047; }
+    .pad-btn.slide { border-color: #7dd3fc; }
 
     .overlay {
       position: absolute;
@@ -162,9 +192,7 @@
       z-index: 20;
     }
 
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .card {
       width: 100%;
@@ -322,9 +350,13 @@
     </div>
 
     <div class="stage-wrap">
+      <div class="rotate-banner hidden" id="rotateBanner">
+        <span>🔄 برای دید بیشتر و زمان واکنش راحت‌تر، گوشی را افقی بچرخانید (در حالت عمودی هم فعال است).</span>
+        <button class="rotate-close" id="closeRotateBtn" type="button">باشه</button>
+      </div>
+
       <canvas id="gameCanvas"></canvas>
 
-      <!-- صفحه آغاز -->
       <div class="overlay" id="startOverlay">
         <div class="card">
           <div class="brand-top">صبارسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
@@ -338,7 +370,7 @@
           </div>
           <div class="help-box">
             <strong>کنترل سریع و واضح:</strong><br />
-            • <strong>موبایل:</strong> دکمه‌های بزرگ پایین (چپ: سر خوردن، راست: پرش) یا لمس نیمه راست/چپ صفحه.<br />
+            • <strong>موبایل:</strong> دکمه‌های بزرگ پایین (چپ: سر خوردن، راست: پرش) یا لمس صفحه.<br />
             • <strong>کامپیوتر:</strong> کلیدهای <strong>↑ / ↓</strong> یا <strong>← / →</strong> و <strong>Space</strong>.
           </div>
           <div class="footer-brand">
@@ -348,7 +380,6 @@
         </div>
       </div>
 
-      <!-- راهنما -->
       <div class="overlay hidden" id="helpOverlay">
         <div class="card">
           <h2>راهنمای سریع عمو صابر</h2>
@@ -357,13 +388,12 @@
             • با سر خوردن زیر موانع بلند رد شوید.<br />
             • هر سکه ۱۰ امتیاز و هر ۵ سکه ۵۰ امتیاز جایزه دارد.<br />
             • قدرت‌ها: 🧲 آهنربا، 🛡️ سپر طلایی، 👟 کفش پرشی.<br />
-            • در کامپیوتر: ↑/→ پرش، ↓/← سر خوردن، Esc مکث.
+            • در حالت عمودی گوشی، سرعت و فاصله موانع به‌طور خودکار متعادل می‌شوند.
           </div>
           <button class="btn-primary" id="closeHelpBtn" type="button">فهمیدم!</button>
         </div>
       </div>
 
-      <!-- تنظیمات صدا -->
       <div class="overlay hidden" id="audioOverlay">
         <div class="card">
           <h2>تنظیمات صدا</h2>
@@ -383,10 +413,9 @@
         </div>
       </div>
 
-      <!-- پایان بازی -->
       <div class="overlay hidden" id="endOverlay">
         <div class="card">
-          <div class="brand-top" id="recordBadge">پایان دور</div>
+          <div class="brand-top" id="endBadge">پایان دور</div>
           <h2 id="endTitle">عمو صابر!</h2>
           <p class="subtitle" id="endJoke"></p>
           <div class="stats-grid">
@@ -408,7 +437,6 @@
       </div>
     </div>
 
-    <!-- کنترل‌های لمسی بزرگ برای بزرگسالان -->
     <div class="controls">
       <button class="pad-btn slide" id="slideBtn" type="button">⬇️ سر خوردن</button>
       <button class="pad-btn jump" id="jumpBtn" type="button">⬆️ پرش</button>
@@ -417,13 +445,10 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'amoo_saber_state_v2';
+      const STORAGE_KEY = 'amoo_saber_state_v3';
       const stateStore = (() => {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        } catch (_) {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch (_) { return {}; }
       })();
 
       const AudioEngine = {
@@ -518,7 +543,8 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
               best: game.best,
               music: this.music,
-              sfx: this.sfx
+              sfx: this.sfx,
+              rotateDismissed: game.rotateDismissed
             }));
           } catch (_) {}
         }
@@ -530,6 +556,7 @@
       const hudCoins = document.getElementById('hudCoins');
       const hudLives = document.getElementById('hudLives');
       const hudTime = document.getElementById('hudTime');
+      const rotateBanner = document.getElementById('rotateBanner');
 
       const OBSTACLES = [
         { label: 'قبض برق', color: '#facc15', tall: false },
@@ -540,20 +567,29 @@
         { label: 'سبد خرید', color: '#34d399', tall: false }
       ];
 
+      const world = {
+        logicalHeight: 420,
+        logicalWidth: 760,
+        scale: 1,
+        portraitFactor: 1,
+        isPortrait: false
+      };
+
       const game = {
-        mode: 'menu', // menu | playing | paused | over
+        mode: 'menu',
         w: 800,
         h: 460,
         groundY: 370,
-        speed: 310,
+        speed: 315,
         score: 0,
         coins: 0,
         lives: 3,
         elapsed: 0,
         best: stateStore.best || 0,
+        rotateDismissed: stateStore.rotateDismissed || false,
         scroll: 0,
-        spawnTimer: 1.0,
-        coinTimer: 0.7,
+        spawnTimer: 0.9,
+        coinTimer: 0.65,
         powerTimer: 5.5,
         jumpBuffer: 0,
         coyoteTimer: 0,
@@ -563,23 +599,35 @@
         boostJumpTimer: 0,
         invulnTimer: 0,
         hintTimer: 4.5,
-        player: { x: 110, y: 370, vy: 0, w: 54, h: 74, grounded: true, runPhase: 0 },
+        player: { x: 110, y: 370, vy: 0, grounded: true, runPhase: 0 },
         obstacles: [],
         collectibles: [],
         particles: []
       };
 
+      function syncRotateBanner() {
+        const show = world.isPortrait && !game.rotateDismissed && game.mode === 'playing';
+        rotateBanner.classList.toggle('hidden', !show);
+      }
+
       function resize() {
         const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         game.w = Math.max(320, rect.width);
-        game.h = Math.max(240, rect.height);
+        game.h = Math.max(220, rect.height);
         canvas.width = Math.round(game.w * dpr);
         canvas.height = Math.round(game.h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        world.isPortrait = game.h > game.w * 1.05;
+        world.portraitFactor = world.isPortrait ? 0.84 : 1;
+        world.scale = game.h / world.logicalHeight;
+        world.logicalWidth = Math.max(world.isPortrait ? 580 : 680, game.w / world.scale);
+
         game.groundY = Math.round(game.h * 0.8);
-        game.player.x = Math.max(68, Math.min(140, game.w * 0.17));
+        game.player.x = Math.max(64, Math.min(135, game.w * 0.16));
         if (game.player.grounded) game.player.y = game.groundY;
+        syncRotateBanner();
       }
 
       function syncHud() {
@@ -622,6 +670,7 @@
         game.player.vy = 0;
         game.player.grounded = true;
         setOverlay(null);
+        syncRotateBanner();
         syncHud();
         AudioEngine.play('start');
         AudioEngine.startBgm();
@@ -657,6 +706,7 @@
 
       function finishGame() {
         game.mode = 'over';
+        syncRotateBanner();
         AudioEngine.stopBgm();
         const finalScore = Math.floor(game.score);
         const isRecord = finalScore > game.best;
@@ -667,7 +717,7 @@
         } else {
           AudioEngine.play('hit');
         }
-        document.getElementById('recordBadge').textContent = isRecord ? '🏆 رکورد جدید!' : 'پایان دور';
+        document.getElementById('endBadge').textContent = isRecord ? '🏆 رکورد جدید!' : 'پایان دور';
         document.getElementById('endTitle').textContent = isRecord ? 'عمو صابر ترکوند!' : 'خسته نباشی عمو صابر!';
         document.getElementById('endJoke').textContent =
           isRecord ? 'سلطان حقوق‌بگیرها شدی!' :
@@ -683,8 +733,10 @@
       function update(dt) {
         if (game.mode !== 'playing') return;
         game.elapsed += dt;
-        game.speed = Math.min(540, 315 + game.elapsed * 4.2);
-        game.scroll += game.speed * dt;
+        const baseSpeed = Math.min(540, 315 + game.elapsed * 4.2);
+        const effectiveSpeed = baseSpeed * world.portraitFactor;
+        game.speed = effectiveSpeed;
+        game.scroll += effectiveSpeed * dt;
         game.score += dt * 16;
 
         if (game.hintTimer > 0) game.hintTimer -= dt;
@@ -693,15 +745,13 @@
         if (game.magnetTimer > 0) game.magnetTimer -= dt;
         if (game.boostJumpTimer > 0) game.boostJumpTimer -= dt;
 
-        // Coyote + Jump Buffer
         if (game.player.grounded) game.coyoteTimer = 0.12;
         else game.coyoteTimer = Math.max(0, game.coyoteTimer - dt);
 
         if (game.jumpBuffer > 0) {
           game.jumpBuffer -= dt;
           if (game.coyoteTimer > 0) {
-            const jumpVel = game.boostJumpTimer > 0 ? -730 : -610;
-            game.player.vy = jumpVel;
+            game.player.vy = game.boostJumpTimer > 0 ? -730 : -610;
             game.player.grounded = false;
             game.coyoteTimer = 0;
             game.jumpBuffer = 0;
@@ -720,25 +770,30 @@
           game.player.vy = 0;
           game.player.grounded = true;
         }
-        game.player.runPhase += dt * (game.speed / 30);
+        game.player.runPhase += dt * (effectiveSpeed / 30);
 
-        // Obstacles
+        // Obstacles with reaction-time spacing
         game.spawnTimer -= dt;
-        if (game.spawnTimer <= 0) {
+        const lastObs = game.obstacles[game.obstacles.length - 1];
+        const reactionSeconds = world.isPortrait ? 1.35 : 1.15;
+        const minObstacleGap = effectiveSpeed * reactionSeconds;
+        const farEnough = !lastObs || (game.w - (lastObs.x + lastObs.w)) >= minObstacleGap * 0.45;
+
+        if (game.spawnTimer <= 0 && farEnough) {
           const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
+          const spawnX = Math.max(game.w + 45, lastObs ? lastObs.x + lastObs.w + minObstacleGap : game.w + 45);
           game.obstacles.push({
-            x: game.w + 40,
-            w: tpl.tall ? 66 : 54,
+            x: spawnX,
+            w: tpl.tall ? 68 : 56,
             h: tpl.tall ? 88 : 50,
             y: tpl.tall ? game.groundY - 122 : game.groundY,
             tall: tpl.tall,
             label: tpl.label,
             color: tpl.color
           });
-          game.spawnTimer = Math.max(1.05, 1.85 - game.elapsed * 0.015) + Math.random() * 0.45;
+          game.spawnTimer = Math.max(1.05, 1.8 - game.elapsed * 0.014) + Math.random() * 0.4;
         }
 
-        // Coins & Powerups
         game.coinTimer -= dt;
         if (game.coinTimer <= 0) {
           const laneY = Math.random() < 0.5 ? game.groundY - 40 : game.groundY - 115;
@@ -764,10 +819,9 @@
         const pLeft = game.player.x - 22;
         const pRight = game.player.x + 22;
 
-        // Update obstacles
         for (let i = game.obstacles.length - 1; i >= 0; i--) {
           const o = game.obstacles[i];
-          o.x -= game.speed * dt;
+          o.x -= effectiveSpeed * dt;
           const oTop = o.tall ? o.y : o.y - o.h;
           const oBottom = o.tall ? o.y + o.h : o.y;
           const hit = pRight > o.x + 6 && pLeft < o.x + o.w - 6 && pBottom > oTop + 6 && pTop < oBottom - 6;
@@ -793,17 +847,16 @@
               }
             }
           }
-          if (o.x + o.w < -60) game.obstacles.splice(i, 1);
+          if (o.x + o.w < -80) game.obstacles.splice(i, 1);
         }
 
-        // Update collectibles
         for (let i = game.collectibles.length - 1; i >= 0; i--) {
           const c = game.collectibles[i];
           if (game.magnetTimer > 0 && c.kind === 'coin') {
             c.x += (game.player.x - c.x) * Math.min(1, dt * 8);
             c.y += ((pTop + pBottom) / 2 - c.y) * Math.min(1, dt * 8);
           } else {
-            c.x -= game.speed * dt;
+            c.x -= effectiveSpeed * dt;
           }
           const dx = c.x - game.player.x;
           const dy = c.y - (pTop + pBottom) / 2;
@@ -815,21 +868,18 @@
               AudioEngine.play('coin');
             } else if (c.kind === 'magnet') {
               game.magnetTimer = 7;
-              spawnParticles(c.x, c.y, '#f43f5e', 10);
               AudioEngine.play('power');
             } else if (c.kind === 'shield') {
               game.shieldTimer = 8;
-              spawnParticles(c.x, c.y, '#38bdf8', 10);
               AudioEngine.play('power');
             } else {
               game.boostJumpTimer = 7;
-              spawnParticles(c.x, c.y, '#4ade80', 10);
               AudioEngine.play('power');
             }
             game.collectibles.splice(i, 1);
             continue;
           }
-          if (c.x < -50) game.collectibles.splice(i, 1);
+          if (c.x < -60) game.collectibles.splice(i, 1);
         }
 
         for (let i = game.particles.length - 1; i >= 0; i--) {
@@ -846,7 +896,6 @@
       function draw() {
         ctx.clearRect(0, 0, game.w, game.h);
 
-        // Sky & Sun
         const sky = ctx.createLinearGradient(0, 0, 0, game.groundY);
         sky.addColorStop(0, '#38bdf8');
         sky.addColorStop(1, '#e0f2fe');
@@ -858,7 +907,6 @@
         ctx.arc(game.w * 0.85, 66, 30, 0, Math.PI * 2);
         ctx.fill();
 
-        // Parallax buildings
         const bOffset = (game.scroll * 0.25) % 140;
         for (let x = -bOffset; x < game.w + 140; x += 140) {
           ctx.fillStyle = '#bae6fd';
@@ -868,7 +916,6 @@
           ctx.fillRect(x + 56, game.groundY - 72, 22, 24);
         }
 
-        // Ground
         ctx.fillStyle = '#334155';
         ctx.fillRect(0, game.groundY, game.w, game.h - game.groundY);
         ctx.fillStyle = '#f8fafc';
@@ -877,7 +924,6 @@
           ctx.fillRect(x, game.groundY + 14, 34, 6);
         }
 
-        // Obstacles
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (const o of game.obstacles) {
@@ -895,7 +941,6 @@
           ctx.fillText(o.label, o.x + o.w / 2, top + o.h / 2);
         }
 
-        // Collectibles
         for (const c of game.collectibles) {
           ctx.beginPath();
           ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -908,14 +953,12 @@
           ctx.fillText(c.kind === 'coin' ? '🪙' : c.kind === 'magnet' ? '🧲' : c.kind === 'shield' ? '🛡️' : '👟', c.x, c.y + 1);
         }
 
-        // Amoo Saber
         if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
           const p = game.player;
           const sliding = game.slideTimer > 0 && p.grounded;
           const bodyH = sliding ? 38 : 66;
           const legSwing = sliding ? 0 : Math.sin(p.runPhase) * 11;
 
-          // Legs
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 8;
           ctx.lineCap = 'round';
@@ -926,27 +969,23 @@
           ctx.lineTo(p.x + 12 - legSwing, p.y);
           ctx.stroke();
 
-          // Coat
           ctx.fillStyle = '#0f766e';
           ctx.beginPath();
           ctx.roundRect(p.x - 22, p.y - bodyH, 44, bodyH - 12, 12);
           ctx.fill();
 
-          // Head
           const hy = p.y - bodyH - 12;
           ctx.fillStyle = '#fed7aa';
           ctx.beginPath();
           ctx.arc(p.x, hy, 20, 0, Math.PI * 2);
           ctx.fill();
 
-          // White hair & mustache
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath();
           ctx.arc(p.x, hy - 11, 16, Math.PI, Math.PI * 2);
           ctx.fill();
           ctx.fillRect(p.x - 14, hy + 4, 28, 6);
 
-          // Glasses
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 2;
           ctx.strokeRect(p.x - 14, hy - 5, 11, 10);
@@ -961,7 +1000,6 @@
           }
         }
 
-        // Particles
         for (const pt of game.particles) {
           ctx.globalAlpha = Math.max(0, pt.life * 2);
           ctx.fillStyle = pt.color;
@@ -969,8 +1007,7 @@
         }
         ctx.globalAlpha = 1;
 
-        // First-seconds mobile hint
-        if (game.mode === 'playing' && game.hintTimer > 0) {
+        if (game.mode === 'playing' && game.hintTimer > 0 && rotateBanner.classList.contains('hidden')) {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
           ctx.beginPath();
           ctx.roundRect(game.w * 0.5 - 165, 14, 330, 42, 12);
@@ -992,11 +1029,21 @@
         requestAnimationFrame(loop);
       }
 
-      // Events
       window.addEventListener('resize', resize);
+      document.getElementById('closeRotateBtn').addEventListener('click', () => {
+        game.rotateDismissed = true;
+        AudioEngine.save();
+        syncRotateBanner();
+      });
+
       document.getElementById('startBtn').addEventListener('click', startGame);
       document.getElementById('retryBtn').addEventListener('click', startGame);
-      document.getElementById('homeBtn').addEventListener('click', () => { AudioEngine.stopBgm(); setOverlay('startOverlay'); });
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        AudioEngine.stopBgm();
+        game.mode = 'menu';
+        syncRotateBanner();
+        setOverlay('startOverlay');
+      });
       document.getElementById('openHelpBtn').addEventListener('click', () => setOverlay('helpOverlay'));
       document.getElementById('closeHelpBtn').addEventListener('click', () => setOverlay('startOverlay'));
       document.getElementById('openRecordBtn').addEventListener('click', () => {
@@ -1043,7 +1090,6 @@
         }
       });
 
-      // Touch & Pointer Controls
       const jumpBtn = document.getElementById('jumpBtn');
       const slideBtn = document.getElementById('slideBtn');
       jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); requestJump(); });
@@ -1059,7 +1105,6 @@
         else requestSlide(true);
       }, { passive: false });
 
-      // Desktop keys (Arrow Up/Down/Left/Right + Space + Escape)
       window.addEventListener('keydown', e => {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'Space') requestJump();
@@ -1070,9 +1115,8 @@
         if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') requestSlide(false);
       });
 
-      // Share
       document.getElementById('shareBtn').addEventListener('click', async () => {
-        const text = `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبارسانه @saba_rasanehh\nhttps://sabaseda.ir/public/`;
+        const text = `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبارسانه @saba_rasanehh\nhttps://github.com/shakibuser/sabaseda/tree/main/public/baziii`;
         if (navigator.share) {
           try { await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text }); return; } catch (_) {}
         }
