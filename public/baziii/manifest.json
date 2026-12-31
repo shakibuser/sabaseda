@@ -1,0 +1,10 @@
+{
+  "name": "عمو صابر؛ حقوقمو نگه دار!",
+  "short_name": "عمو صابر",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "lang": "fa",
+  "dir": "rtl"
+}
