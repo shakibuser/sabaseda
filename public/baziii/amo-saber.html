@@ -1,1255 +1,910 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
-  <title>عمو صابر؛ حقوقمو نگه دار! | صبا رسانه</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-1: #0b132b;
-      --bg-2: #1c2541;
-      --card: rgba(15, 23, 42, 0.94);
-      --card-border: rgba(255, 255, 255, 0.14);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #f59e0b;
-      --accent-2: #14b8a6;
-      --danger: #ef4444;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7fd3ff">
+<meta name="description" content="بازی دوندهٔ بی‌نهایت «عمو صابر؛ حقوقمو نگه دار!» از صبا رسانه">
+<title>عمو صابر؛ حقوقمو نگه دار! | صبا رسانه</title>
+<!-- فونت اختیاری است؛ اگر بارگذاری نشود، بازی با فونت سیستم کار می‌کند -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--ink:#1e2433;--blue:#1f7ae0;--orange:#ff8a1f;--cream:#fffaf0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#7fd3ff;overscroll-behavior:none}
+body{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input,textarea{font:inherit;color:inherit}
+.en{direction:ltr;unicode-bidi:isolate;display:inline-block}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;direction:ltr;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+ padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));pointer-events:none;z-index:2}
+.group{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}
+#hudR{justify-content:flex-start;direction:ltr}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px;background:var(--cream);border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);font-weight:700;font-size:14px;white-space:nowrap;direction:rtl}
+button.pill{cursor:pointer}
+button.pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.icon{width:38px;justify-content:center;padding:0}
+#hHearts{letter-spacing:1px}
+#powers{position:absolute;left:0;right:0;top:calc(100px + env(safe-area-inset-top));display:flex;justify-content:center;gap:6px;pointer-events:none;z-index:2}
+#powers .pill{font-size:12px;min-height:28px;pointer-events:none}
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      font-family: "Vazirmatn", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
-      color: var(--text);
-    }
+/* کنترل‌ها */
+#controls{direction:ltr;flex:none;display:flex;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#2b3040;border-top:4px solid var(--ink)}
+.ctl{flex:1;height:76px;border:3px solid var(--ink);border-radius:20px;font-weight:900;font-size:22px;color:#fff;cursor:pointer;touch-action:none;direction:rtl;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#btnSlide{background:var(--blue);box-shadow:0 6px 0 #0d4b93}
+#btnJump{background:var(--orange);box-shadow:0 6px 0 #b55600}
+.ctl.on,.ctl:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 
-    .app {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
-      gap: 8px;
-    }
+/* پنجره‌ها */
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(20,28,50,.55);z-index:5}
+.screen.show{display:flex}
+.card{width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);overflow:hidden;text-align:center}
+.body{overflow-y:auto;padding:16px 18px 8px;line-height:1.9;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0}
+.foot{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 18px 18px}
+h1{font-size:clamp(26px,8vw,36px);line-height:1.4;font-weight:900;color:var(--blue)}
+h1 small{display:block;font-size:.6em;color:#e2590f}
+h2{font-size:22px;font-weight:900;margin-bottom:6px}
+.btn{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:16px;font-weight:900;font-size:18px;cursor:pointer;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.primary{background:var(--orange);color:#fff}
+.row{display:flex;gap:10px}
+.row .btn{font-size:15px}
+.credit{font-size:13px;opacity:.75}
+.help{text-align:right;font-size:14px}
+.help h3{font-size:15px;margin-top:10px;color:var(--blue)}
+.help ul{padding-right:18px}
+label{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:700}
+label span{width:80px;text-align:right}
+input[type=range]{flex:1;min-width:0;direction:ltr;accent-color:var(--orange);height:32px}
+textarea{width:100%;height:110px;resize:none;border:3px solid var(--ink);border-radius:12px;padding:8px;font-size:13px;-webkit-user-select:text;user-select:text}
+.big{font-size:40px;font-weight:900;color:#e2590f}
 
-    .topbar {
-      width: 100%;
-      max-width: 1040px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 7px 11px;
-      box-shadow: var(--shadow);
-      z-index: 20;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-weight: 900;
-      font-size: clamp(12.5px, 2vw, 16px);
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .hud {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .icon-btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 6px 9px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .icon-btn:active { transform: scale(0.95); }
-    .icon-btn.primary {
-      background: linear-gradient(135deg, #14b8a6, #0f766e);
-      border-color: transparent;
-    }
-
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 1040px;
-      flex: 1;
-      min-height: 260px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid var(--card-border);
-      box-shadow: var(--shadow);
-      background: #0f172a;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-    }
-
-    /* RTL controls: left = slide (سر خوردن), right = jump (پرش) */
-    .touch-controls {
-      width: 100%;
-      max-width: 1040px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      z-index: 15;
-      direction: ltr;
-    }
-
-    .pad-btn {
-      border: none;
-      border-radius: 18px;
-      padding: 14px 16px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 900;
-      color: #fff;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
-      transition: transform 0.08s ease, filter 0.12s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      touch-action: manipulation;
-    }
-
-    .pad-btn.slide {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-    }
-
-    .pad-btn.jump {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-    }
-
-    .pad-btn:active, .pad-btn.active {
-      transform: scale(0.97);
-      filter: brightness(1.12);
-    }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.84);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      z-index: 30;
-      overflow-y: auto;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 500px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      text-align: center;
-      max-height: 100%;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-self: center;
-      align-items: center;
-      gap: 6px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(19px, 3.8vw, 27px);
-      font-weight: 900;
-      line-height: 1.25;
-    }
-
-    .lead {
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      text-align: right;
-    }
-
-    .mini-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-
-    .mini-box strong {
-      display: block;
-      color: #fde68a;
-      margin-bottom: 2px;
-      font-size: 12px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.12);
-      transition: transform 0.12s ease;
-      flex: 1 1 140px;
-    }
-
-    .btn:active { transform: scale(0.96); }
-    .btn.primary { background: linear-gradient(135deg, #f59e0b, #ea580c); }
-    .btn.teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
-    .btn.share { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat {
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 13px;
-      padding: 9px;
-    }
-
-    .stat .val {
-      font-size: 19px;
-      font-weight: 900;
-      color: #fbbf24;
-    }
-
-    .stat .lbl {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .audio-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 13px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    input[type="range"] {
-      width: 55%;
-      accent-color: #f59e0b;
-    }
-
-    .credit-box {
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .credit-box a {
-      color: #5eead4;
-      text-decoration: none;
-      font-weight: 800;
-    }
-
-    .ltr-handle {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-weight: 700;
-      color: #fde68a;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(45, 212, 191, 0.5);
-      color: #ccfbf1;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .hidden { display: none !important; }
-
-    .share-fallback {
-      display: flex;
-      gap: 6px;
-    }
-
-    .share-fallback input {
-      flex: 1;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(2,6,23,0.8);
-      color: #fff;
-      padding: 8px 10px;
-      font-size: 12px;
-      direction: ltr;
-    }
-
-    @media (max-width: 640px) {
-      .brand-sub, .hud { display: none; }
-      .pad-btn { padding: 13px 10px; font-size: 15px; }
-      .card { padding: 14px; gap: 8px; }
-      .grid-2 { grid-template-columns: 1fr 1fr; gap: 6px; }
-    }
-
-    @media (max-height: 600px) {
-      .grid-2 { display: none; }
-      .lead { font-size: 12px; }
-    }
-  </style>
+@media (max-width:480px){
+ #hud{gap:4px;padding-left:6px;padding-right:6px}
+ .group{flex-direction:column;align-items:flex-start;gap:6px}
+ #hudL,#hudR{align-items:flex-end}
+ #hud .row2{display:flex;gap:5px}
+ .pill{font-size:12px;min-height:32px;padding:2px 9px;gap:4px;border-width:2px}
+ .icon{width:34px;padding:0}
+ .ctl{height:68px;font-size:20px}
+}
+@media (min-width:481px){#hud .row2{display:flex;gap:6px}}
+@media (max-height:500px){
+ .ctl{height:48px;font-size:17px;border-radius:14px}
+ #controls{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .body{padding-top:8px;line-height:1.6}
+ .foot{flex-direction:row;flex-wrap:wrap;padding:8px 12px 12px}
+ .foot>*{flex:1 1 140px}
+ .foot .credit{flex-basis:100%}
+ h1{font-size:22px}
+ h1 small{display:inline;margin-right:6px}
+ #powers{top:52px}
+}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge">👴</div>
-        <div>
-          <div class="brand-title">عمو صابر؛ حقوقمو نگه دار!</div>
-          <div class="brand-sub">صبا رسانه • <span class="ltr-handle">@saba_rasanehh</span></div>
-        </div>
-      </div>
-
-      <div class="hud">
-        <div class="pill">⭐ <span id="hudScore">0</span></div>
-        <div class="pill">🪙 <span id="hudCoins">0</span></div>
-        <div class="pill" id="hudLives">❤️❤️❤️</div>
-        <div class="pill">⏱️ <span id="hudTime">0s</span></div>
-      </div>
-
-      <div class="actions">
-        <button class="icon-btn" id="btnAudio" title="تنظیمات صدا">🔊</button>
-        <button class="icon-btn" id="btnHelp" title="راهنما">❓</button>
-        <button class="icon-btn primary" id="btnShare" title="اشتراک‌گذاری">📤</button>
-      </div>
-    </header>
-
-    <main class="stage-wrap" id="stageWrap">
-      <canvas id="gameCanvas"></canvas>
-
-      <div class="overlay" id="startOverlay">
-        <div class="card">
-          <div class="badge">صبا رسانه • نسخه عمودی</div>
-          <h1>عمو صابر؛ حقوقمو نگه دار!</h1>
-          <p class="lead">روی موانع کوتاه بپر، زیر موانع بلند سر بخور و سکه‌ها را جمع کن.</p>
-          <div class="grid-2">
-            <div class="mini-box"><strong>⬆️ پرش (راست)</strong>دکمه راست یا لمس نیمه راست</div>
-            <div class="mini-box"><strong>⬇️ سر خوردن (چپ)</strong>دکمه چپ یا لمس نیمه چپ</div>
-            <div class="mini-box"><strong>🛡️ سپر</strong>خنثی‌کردن یک برخورد</div>
-            <div class="mini-box"><strong>🧲 آهنربا و کفش</strong>جذب سکه و پرش بیشتر</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="btnStart">شروع بازی</button>
-            <button class="btn teal" id="btnOpenHelp">راهنمای کامل</button>
-          </div>
-          <div class="credit-box">
-            تهیه‌کننده: <span class="ltr-handle">@saba_rasanehh</span> •
-            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">عضویت در کانال</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="overlay hidden" id="helpOverlay">
-        <div class="card">
-          <div class="badge">📖 راهنمای کامل</div>
-          <h1>چطور رکورد بزنی؟</h1>
-          <p class="lead">
-            • روی <strong>قبض برق</strong>، <strong>تورم</strong> و <strong>گرانی</strong> بپر.<br />
-            • زیر <strong>اجاره</strong> و <strong>اقساط</strong> سر بخور.<br />
-            • <strong>سپر 🛡️</strong> یک برخورد را خنثی می‌کند و <strong>آهنربا 🧲</strong> سکه‌ها را می‌کشد.
-          </p>
-          <div class="btn-row">
-            <button class="btn primary" id="btnCloseHelp">فهمیدم</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="overlay hidden" id="audioOverlay">
-        <div class="card">
-          <div class="badge">🔊 تنظیمات صدا</div>
-          <h1>صدا و موسیقی</h1>
-          <div class="audio-row">
-            <span>موسیقی پس‌زمینه</span>
-            <input type="range" id="bgmVol" min="0" max="100" value="35" />
-          </div>
-          <div class="audio-row">
-            <span>افکت‌های بازی</span>
-            <input type="range" id="sfxVol" min="0" max="100" value="70" />
-          </div>
-          <div class="btn-row">
-            <button class="btn teal" id="btnMuteToggle">قطع / وصل صدا</button>
-            <button class="btn primary" id="btnCloseAudio">ذخیره</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="overlay hidden" id="endOverlay">
-        <div class="card">
-          <div class="badge" id="endBadge">پایان دور</div>
-          <h1 id="endTitle">خسته نباشی عمو صابر!</h1>
-          <p class="lead" id="endJoke">حقوق رو خوب نگه داشتی!</p>
-          <div class="stats">
-            <div class="stat"><div class="val" id="endScore">0</div><div class="lbl">امتیاز</div></div>
-            <div class="stat"><div class="val" id="endCoins">0</div><div class="lbl">سکه</div></div>
-            <div class="stat"><div class="val" id="endBest">0</div><div class="lbl">رکورد</div></div>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="btnRetry">بازی دوباره</button>
-            <button class="btn share" id="btnShareEnd">اشتراک‌گذاری</button>
-          </div>
-          <div class="share-fallback hidden" id="shareFallback">
-            <input type="text" id="shareLinkInput" readonly />
-            <button class="btn teal" id="btnCopyInput">کپی</button>
-          </div>
-          <div class="credit-box">
-            تهیه‌کننده: صبا رسانه (<span class="ltr-handle">@saba_rasanehh</span>) •
-            <a href="https://t.me/saba_rasanehh" target="_blank" rel="noopener">t.me/saba_rasanehh</a>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <div class="touch-controls">
-      <button class="pad-btn slide" id="slideBtn" type="button">⬇️ سر خوردن</button>
-      <button class="pad-btn jump" id="jumpBtn" type="button">⬆️ پرش</button>
+<div id="app">
+ <div id="stage">
+  <canvas id="game" aria-label="صحنهٔ بازی"></canvas>
+  <div id="hud">
+   <div class="group" id="hudL">
+    <div class="pill">⭐ <span id="hScore">۰</span> <span style="opacity:.6">| 🏆 <span id="hBest">۰</span></span></div>
+    <div class="row2">
+     <div class="pill">🪙 <span id="hCoins">۰</span></div>
+     <div class="pill" id="hHearts" aria-label="جان‌ها">❤️❤️❤️</div>
     </div>
+   </div>
+   <div class="group" id="hudR">
+    <div class="row2">
+     <div class="pill">⏱ <span id="hTime">۰۰:۰۰</span></div>
+     <button class="pill" id="btnPause">II توقف</button>
+    </div>
+    <div class="row2">
+     <button class="pill icon" id="btnSound" aria-label="تنظیمات صدا">🔊</button>
+     <button class="pill icon" id="btnHelp" aria-label="راهنما">؟</button>
+     <button class="pill icon" id="btnShare" aria-label="اشتراک‌گذاری">📤</button>
+    </div>
+   </div>
   </div>
+  <div id="powers"></div>
+ </div>
+ <div id="controls">
+  <button class="ctl" id="btnSlide">⬇️ سر بخور</button>
+  <button class="ctl" id="btnJump">⬆️ بپر!</button>
+ </div>
 
-  <div class="toast" id="toast"></div>
+ <div class="screen show" id="scStart">
+  <div class="card">
+   <div class="body">
+    <h1>عمو صابر؛<small>حقوقمو نگه دار!</small></h1>
+    <p>از روی قبض و گرانی بپر، از زیر اجاره و اقساط سر بخور و سکه جمع کن!</p>
+   </div>
+   <div class="foot">
+    <button class="btn primary" data-act="start">▶ شروع بازی</button>
+    <button class="btn" data-act="help">📖 راهنمای کامل</button>
+    <div class="row"><button class="btn" data-act="sound">🔊 صدا</button><button class="btn" data-act="share">📤 اشتراک</button></div>
+    <div class="credit">صبا رسانه (<span class="en">@saba_rasanehh</span>)</div>
+   </div>
+  </div>
+ </div>
 
-  <script>
-    (() => {
-      const GAME_URL = 'https://sabaseda.ir/baziii/amo-saber.html';
-      const STORAGE_KEY = 'amo_saber_save_v1';
+ <div class="screen" id="scHelp">
+  <div class="card">
+   <div class="body help">
+    <h2>📖 راهنمای کامل</h2>
+    <h3>کنترل‌ها</h3>
+    <ul>
+     <li>پرش: دکمهٔ «بپر!» یا <span class="en">Space / ↑ / W</span></li>
+     <li>سر خوردن: دکمهٔ «سر بخور» یا <span class="en">↓ / S</span> (نگه‌داشتن، سر خوردن را طولانی می‌کند)</li>
+     <li>سر خوردن وسط پرش، عمو صابر را سریع پایین می‌آورد.</li>
+     <li>توقف: <span class="en">P / Esc</span></li>
+    </ul>
+    <h3>موانع</h3>
+    <ul>
+     <li>کوتاه (بپر): قبض برق، تورم، گرانی</li>
+     <li>بلند (سر بخور): اجاره، اقساط، حقوق واریز نشده</li>
+    </ul>
+    <h3>قدرت‌ها</h3>
+    <ul>
+     <li>🛡️ سپر: یک برخورد را خنثی می‌کند.</li>
+     <li>🧲 آهنربا: سکه‌ها را تا ۸ ثانیه جذب می‌کند.</li>
+     <li>👟 کفش ویژه: تا ۹ ثانیه بلندتر بپر.</li>
+    </ul>
+    <h3>امتیاز</h3>
+    <p>مسافت + هر سکه ۱۰ امتیاز. سه جان داری.</p>
+   </div>
+   <div class="foot"><button class="btn primary" data-act="back">متوجه شدم</button></div>
+  </div>
+ </div>
 
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
-      const stageWrap = document.getElementById('stageWrap');
-      const toastEl = document.getElementById('toast');
+ <div class="screen" id="scSound">
+  <div class="card">
+   <div class="body">
+    <h2>🔊 صدا</h2>
+    <label><span>موسیقی</span><input type="range" id="rMusic" min="0" max="100"></label>
+    <label><span>افکت‌ها</span><input type="range" id="rSfx" min="0" max="100"></label>
+    <button class="btn" id="btnMute">قطع همهٔ صداها</button>
+   </div>
+   <div class="foot"><button class="btn primary" data-act="back">بستن</button></div>
+  </div>
+ </div>
 
-      const hudScore = document.getElementById('hudScore');
-      const hudCoins = document.getElementById('hudCoins');
-      const hudLives = document.getElementById('hudLives');
-      const hudTime = document.getElementById('hudTime');
+ <div class="screen" id="scShare">
+  <div class="card">
+   <div class="body">
+    <h2>📤 اشتراک‌گذاری</h2>
+    <textarea id="shareText" readonly></textarea>
+    <p id="shareMsg" aria-live="polite">اگر کپی خودکار کار نکرد، متن را نگه دار و کپی کن.</p>
+   </div>
+   <div class="foot">
+    <button class="btn primary" id="btnCopy">📋 کپی متن</button>
+    <button class="btn" id="btnNative">ارسال با گوشی</button>
+    <button class="btn" data-act="back">بستن</button>
+   </div>
+  </div>
+ </div>
 
-      const AudioEngine = (() => {
-        let actx = null;
-        let bgmTimer = null;
-        const state = { bgmVol: 0.35, sfxVol: 0.7, muted: false };
+ <div class="screen" id="scPause">
+  <div class="card">
+   <div class="body"><h2>⏸ بازی متوقف شد</h2><p>یک نفس تازه کن، عمو صابر!</p></div>
+   <div class="foot">
+    <button class="btn primary" data-act="resume">ادامه</button>
+    <button class="btn" data-act="start">شروع دوباره</button>
+    <button class="btn" data-act="help">راهنما</button>
+    <div class="row"><button class="btn" data-act="sound">🔊 صدا</button><button class="btn" data-act="share">📤 اشتراک</button></div>
+   </div>
+  </div>
+ </div>
 
-        function load() {
-          try {
-            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-            if (typeof raw.bgmVol === 'number') state.bgmVol = raw.bgmVol;
-            if (typeof raw.sfxVol === 'number') state.sfxVol = raw.sfxVol;
-            if (typeof raw.muted === 'boolean') state.muted = raw.muted;
-          } catch {}
-        }
+ <div class="screen" id="scOver">
+  <div class="card">
+   <div class="body">
+    <h2 id="overTitle">حقوق تموم شد! 😅</h2>
+    <div class="big" id="overScore">۰</div>
+    <p id="overInfo"></p>
+   </div>
+   <div class="foot">
+    <button class="btn primary" data-act="start">🔁 دوباره بازی کن</button>
+    <button class="btn" data-act="share">📤 اشتراک رکورد</button>
+    <div class="credit">صبا رسانه (<span class="en">@saba_rasanehh</span>)</div>
+   </div>
+  </div>
+ </div>
+</div>
 
-        function save(best) {
-          try {
-            const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-              ...prev,
-              best: typeof best === 'number' ? best : (prev.best || 0),
-              bgmVol: state.bgmVol,
-              sfxVol: state.sfxVol,
-              muted: state.muted
-            }));
-          } catch {}
-        }
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const URL_GAME = 'https://sabaseda.ir/baziii/amo-saber.html';
+const FONT = 'Vazirmatn, Tahoma, sans-serif';
+const INK = '#1e2433';
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
 
-        function unlock() {
-          if (!actx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) actx = new AC();
-          }
-          if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
-        }
+/* ---------- ذخیره‌سازی (در حالت خصوصی ممکن است در دسترس نباشد) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let best = Number(store.get('amoSaber.best', 0)) || 0;
+const snd = Object.assign({ music: 40, sfx: 70, muted: false }, store.get('amoSaber.sound', {}));
 
-        function tone(freq, dur, type = 'sine', gainPeak = 0.12, delay = 0) {
-          if (state.muted || !actx || state.sfxVol <= 0) return;
-          const now = actx.currentTime + delay;
-          const osc = actx.createOscillator();
-          const gain = actx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(gainPeak * state.sfxVol, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(gain);
-          gain.connect(actx.destination);
-          osc.start(now);
-          osc.stop(now + dur + 0.02);
-        }
+/* ---------- صدا ---------- */
+const Audio_ = {
+  ctx: null, music: null, sfx: null, step: 0, next: 0,
+  unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      this.music = this.ctx.createGain();
+      this.sfx = this.ctx.createGain();
+      this.music.connect(this.ctx.destination);
+      this.sfx.connect(this.ctx.destination);
+      this.apply();
+      setInterval(() => this.schedule(), 100);
+    }
+    if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {});
+  },
+  apply() {
+    if (!this.ctx) return;
+    this.music.gain.value = snd.muted ? 0 : snd.music / 100 * 0.25;
+    this.sfx.gain.value = snd.muted ? 0 : snd.sfx / 100 * 0.5;
+  },
+  tone(bus, freq, dur, type, vol, at, slideTo) {
+    const c = this.ctx;
+    if (!c || c.state !== 'running') return;
+    const t = at || c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(bus);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  fx(name) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, s = (f, d, ty, v, off, to) => this.tone(this.sfx, f, d, ty, v, t + (off || 0), to);
+    if (name === 'jump') s(320, .18, 'square', .35, 0, 720);
+    else if (name === 'slide') s(420, .2, 'sawtooth', .25, 0, 110);
+    else if (name === 'coin') { s(988, .07, 'square', .3); s(1319, .12, 'square', .3, .06); }
+    else if (name === 'hit') s(200, .35, 'sawtooth', .6, 0, 50);
+    else if (name === 'shield') s(600, .3, 'triangle', .6, 0, 150);
+    else if (name === 'power') [523, 659, 784, 1047].forEach((f, i) => s(f, .14, 'triangle', .5, i * .07));
+    else if (name === 'over') [392, 330, 262, 196].forEach((f, i) => s(f, .3, 'triangle', .5, i * .18));
+  },
+  // ملودی کوتاه و اختصاصی بازی
+  schedule() {
+    const c = this.ctx;
+    if (!c || c.state !== 'running' || G.state !== 'playing') return;
+    const mel = [523,0,659,784,659,0,587,523, 440,0,523,659,587,0,494,0, 523,0,659,784,880,0,784,659, 587,659,587,494,523,0,0,0];
+    const bass = [131,196,110,165,131,196,147,196];
+    if (this.next < c.currentTime) this.next = c.currentTime + .05;
+    while (this.next < c.currentTime + .25) {
+      const i = this.step % mel.length;
+      if (mel[i]) this.tone(this.music, mel[i], .16, 'square', .35, this.next);
+      if (i % 4 === 0) this.tone(this.music, bass[i / 4], .34, 'triangle', .8, this.next);
+      this.next += .17;
+      this.step++;
+    }
+  }
+};
 
-        function play(kind) {
-          unlock();
-          if (kind === 'start') {
-            tone(440, 0.11, 'triangle', 0.14, 0);
-            tone(587, 0.14, 'triangle', 0.14, 0.09);
-          } else if (kind === 'jump') {
-            tone(320, 0.12, 'sine', 0.15, 0);
-            tone(540, 0.11, 'sine', 0.12, 0.05);
-          } else if (kind === 'slide') {
-            tone(240, 0.11, 'sawtooth', 0.08, 0);
-          } else if (kind === 'coin') {
-            tone(880, 0.08, 'sine', 0.12, 0);
-            tone(1174, 0.11, 'sine', 0.1, 0.05);
-          } else if (kind === 'power') {
-            tone(523, 0.09, 'triangle', 0.14, 0);
-            tone(784, 0.14, 'triangle', 0.14, 0.07);
-          } else if (kind === 'hit') {
-            tone(190, 0.18, 'sawtooth', 0.18, 0);
-            tone(120, 0.22, 'square', 0.14, 0.08);
-          } else if (kind === 'win') {
-            tone(523, 0.1, 'triangle', 0.15, 0);
-            tone(659, 0.1, 'triangle', 0.15, 0.09);
-            tone(784, 0.18, 'triangle', 0.16, 0.18);
-          }
-        }
+/* ---------- صحنه و اندازه ---------- */
+const cv = $('game'), ctx = cv.getContext('2d');
+let W = 600, H = 500, scale = 1, dpr = 1, groundY = 400;
+const PX = 100;                       // جای افقی عمو صابر
+function resize() {
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  scale = Math.min(r.width / 540, r.height / 390);
+  W = r.width / scale;
+  H = r.height / scale;
+  groundY = H - Math.max(62, Math.min(150, H * .14));
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
 
-        function startBgm() {
-          stopBgm();
-          const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
-          let step = 0;
-          bgmTimer = setInterval(() => {
-            if (state.muted || !actx || state.bgmVol <= 0 || game.mode !== 'playing') return;
-            const now = actx.currentTime;
-            const osc = actx.createOscillator();
-            const gain = actx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(notes[step % notes.length], now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.035 * state.bgmVol, now + 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-            osc.connect(gain);
-            gain.connect(actx.destination);
-            osc.start(now);
-            osc.stop(now + 0.28);
-            step++;
-          }, 300);
-        }
+/* ---------- وضعیت بازی ---------- */
+const GRAV = 2400, JUMP_V = 820, SHOE_V = 990, SLIDE_TIME = .75;
+const COYOTE = .1, BUFFER = .14;
+const padX = 7, padTop = 8, padBottom = 7;
+const SHORT = ['قبض برق', 'تورم', 'گرانی'];
+const TALL = ['اجاره', 'اقساط', 'حقوق واریز نشده'];
+const G = { state: 'menu' };
 
-        function stopBgm() {
-          if (bgmTimer) {
-            clearInterval(bgmTimer);
-            bgmTimer = null;
-          }
-        }
+function reset() {
+  Object.assign(G, {
+    t: 0, dist: 0, speed: 270, coins: 0, hearts: 3,
+    y: 0, vy: 0, visualY: 0, onGround: true, coyote: 0, jumpBuf: 0,
+    slideT: 0, slideQueued: false, inv: 0, shake: 0,
+    shield: false, magnet: 0, shoes: 0,
+    obs: [], items: [], parts: [], nextX: W + 250, powerAt: 7, anim: 0
+  });
+}
 
-        return { load, save, unlock, play, startBgm, stopBgm, state };
-      })();
+/* y: ارتفاع پا از زمین (مثبت رو به بالا) */
+function requestJump() { if (G.state === 'playing') G.jumpBuf = BUFFER; }
+function requestSlide() {
+  if (G.state !== 'playing') return;
+  if (G.onGround) { G.slideT = SLIDE_TIME; Audio_.fx('slide'); }
+  else { G.vy = Math.min(G.vy, -1100); G.slideQueued = true; G.jumpBuf = 0; }
+}
 
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+function minObstacleGap() {
+  const air = 2 * (G.shoes > 0 ? SHOE_V : JUMP_V) / GRAV;
+  return G.speed * (air + .38) + 90;
+}
+
+function spawn() {
+  const x = G.nextX;
+  const tall = G.t > 4 && Math.random() < .42;
+  const o = tall
+    ? { x, w: 112, tall: true, name: pick(TALL), hit: false }
+    : { x, w: 76, h: 52, tall: false, name: pick(SHORT), hit: false };
+  G.obs.push(o);
+  const gap = minObstacleGap() + rand(0, G.speed * .65);
+
+  // سکه‌ها
+  if (Math.random() < .5) {
+    if (tall) for (let i = 0; i < 4; i++) G.items.push({ type: 'coin', x: x + 8 + i * 32, y: 28 });
+    else for (let i = -2; i <= 2; i++) G.items.push({ type: 'coin', x: x + o.w / 2 + i * 36, y: 135 - i * i * 11 });
+  }
+  const mid = x + o.w + (gap - o.w) / 2;
+  if (G.t >= G.powerAt) {
+    G.items.push({ type: pick(['shield', 'magnet', 'shoes']), x: mid, y: 62 });
+    G.powerAt = G.t + rand(9, 14);
+  } else if (Math.random() < .55) {
+    for (let i = -1; i <= 1; i++) G.items.push({ type: 'coin', x: mid + i * 34, y: 34 });
+  }
+  G.nextX = x + gap;
+}
+
+function playerBox() {
+  const slide = G.slideT > 0 && G.onGround;
+  const l = slide ? -34 : -21, r = slide ? 32 : 21, h = slide ? 58 : 110;
+  return { l: PX + l + padX, r: PX + r - padX, b: G.y + padBottom, t: G.y + h - padTop };
+}
+function obsBox(o) {
+  // مانع بلند از ارتفاع ۷۲ تا بالای آسمان ادامه دارد؛ فقط با سر خوردن می‌شود رد شد
+  return o.tall
+    ? { l: o.x + 4, r: o.x + o.w - 4, b: 72, t: 9999 }
+    : { l: o.x + 6, r: o.x + o.w - 6, b: 0, t: o.h - 4 };
+}
+const overlap = (a, b) => a.l < b.r && a.r > b.l && a.b < b.t && a.t > b.b;
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rand(-160, 160), vy: rand(-40, 260), life: rand(.3, .6), color });
+}
+
+function hit(o) {
+  o.hit = true;
+  if (G.inv > 0) return;
+  if (G.shield) {
+    G.shield = false; G.inv = 1.2; Audio_.fx('shield'); burst(PX, G.y + 60, '#49b8ff', 18);
+    return;
+  }
+  G.hearts--; G.inv = 1.5; G.shake = .3; Audio_.fx('hit'); burst(PX, G.y + 60, '#ff4d5e', 14);
+  if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+  hud(true);
+  if (G.hearts <= 0) gameOver();
+}
+
+const score = () => Math.floor((G.dist || 0) / 20) + (G.coins || 0) * 10;
+
+function update(dt) {
+  G.t += dt;
+  G.speed = Math.min(520, 270 + G.t * 3.2);
+  const dx = G.speed * dt;
+  G.dist += dx;
+  G.anim += dt * G.speed / 22;
+  G.inv = Math.max(0, G.inv - dt);
+  G.shake = Math.max(0, G.shake - dt);
+  G.magnet = Math.max(0, G.magnet - dt);
+  G.shoes = Math.max(0, G.shoes - dt);
+
+  // پرش با بافر ورودی و coyote time
+  G.coyote = G.onGround ? COYOTE : Math.max(0, G.coyote - dt);
+  if (G.jumpBuf > 0 && (G.onGround || G.coyote > 0)) {
+    G.vy = G.shoes > 0 ? SHOE_V : JUMP_V;
+    G.onGround = false; G.coyote = 0; G.jumpBuf = 0; G.slideT = 0; G.slideQueued = false;
+    Audio_.fx('jump');
+  }
+  G.jumpBuf = Math.max(0, G.jumpBuf - dt);
+
+  if (!G.onGround) {
+    G.vy -= GRAV * dt;
+    G.y += G.vy * dt;
+    if (G.y <= 0) {
+      G.y = 0; G.vy = 0; G.onGround = true;
+      if (G.slideQueued) { G.slideT = SLIDE_TIME; G.slideQueued = false; Audio_.fx('slide'); }
+    }
+  } else if (G.slideT > 0) {
+    G.slideT -= dt;
+    if (slideHeld.size) G.slideT = Math.max(G.slideT, .05);
+  }
+  G.visualY += (G.y - G.visualY) * (1 - Math.exp(-60 * dt));
+  if (G.onGround) G.visualY = 0;
+
+  G.nextX -= dx;
+  while (G.nextX < W + 60) spawn();
+
+  const pb = playerBox();
+  for (const o of G.obs) {
+    o.x -= dx;
+    if (!o.hit && overlap(pb, obsBox(o))) hit(o);
+    if (G.state !== 'playing') return;
+  }
+  const cy = G.y + (G.slideT > 0 ? 30 : 60);
+  for (const it of G.items) {
+    it.x -= dx;
+    if (G.magnet > 0 && it.type === 'coin') {
+      const ax = PX - it.x, ay = cy - it.y, d = Math.hypot(ax, ay);
+      if (d < 230 && d > 1) { const m = Math.min(d, 800 * dt); it.x += ax / d * m; it.y += ay / d * m; }
+    }
+    const r = it.type === 'coin' ? 15 : 22;
+    if (overlap({ l: pb.l - 6, r: pb.r + 6, b: pb.b - 10, t: pb.t + 10 }, { l: it.x - r, r: it.x + r, b: it.y - r, t: it.y + r })) {
+      it.taken = true;
+      if (it.type === 'coin') { G.coins++; Audio_.fx('coin'); burst(it.x, it.y, '#ffd028', 5); }
+      else {
+        if (it.type === 'shield') G.shield = true;
+        else if (it.type === 'magnet') G.magnet = 8;
+        else G.shoes = 9;
+        Audio_.fx('power'); burst(it.x, it.y, '#7ee06a', 12); hud(true);
       }
+    }
+  }
+  G.obs = G.obs.filter(o => o.x + o.w > -60);
+  G.items = G.items.filter(i => !i.taken && i.x > -40);
+  for (const p of G.parts) { p.life -= dt; p.vy -= 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  G.parts = G.parts.filter(p => p.life > 0);
+}
 
-      const OBSTACLES = [
-        { label: 'قبض برق', color: '#f87171', tall: false },
-        { label: 'تورم', color: '#fb923c', tall: false },
-        { label: 'گرانی', color: '#facc15', tall: false },
-        { label: 'اجاره', color: '#c084fc', tall: true },
-        { label: 'اقساط', color: '#60a5fa', tall: true }
-      ];
+/* ---------- ترسیم ---------- */
+function rr(x, y, w, h, r, fill, lw) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (lw !== 0) { ctx.lineWidth = lw || 3; ctx.strokeStyle = INK; ctx.stroke(); }
+}
+function circle(x, y, r, fill, lw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (lw !== 0) { ctx.lineWidth = lw || 3; ctx.strokeStyle = INK; ctx.stroke(); }
+}
+function line(pts, color, w) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+}
+function text(str, x, y, size, color, maxW) {
+  ctx.font = '900 ' + size + 'px ' + FONT;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  ctx.fillStyle = color || INK;
+  ctx.fillText(str, x, y, maxW);
+}
 
-      let savedBest = 0;
-      try {
-        savedBest = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').best || 0;
-      } catch {}
+function drawSky(scroll) {
+  ctx.fillStyle = '#8fd8ff';
+  ctx.fillRect(0, 0, W, H);
+  // خورشید خندان، بالا-چپ و پایین‌تر از HUD
+  const hudPx = W * scale <= 480 ? 80 : 46;   // ارتفاع تقریبی HUD
+  const sx = 70, sy = (hudPx + 8) / scale + 56;
+  ctx.save();
+  ctx.translate(sx, sy);
+  const colors = ['#ff9f1c', '#ffd028', '#ff6b4a'];
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6 + (G.t || 0) * .25;
+    line([Math.cos(a) * 40, Math.sin(a) * 40, Math.cos(a) * 54, Math.sin(a) * 54], colors[i % 3], 6);
+  }
+  circle(0, 0, 33, '#ffdd33');
+  circle(-11, -7, 3.5, INK, 0); circle(11, -7, 3.5, INK, 0);
+  ctx.beginPath(); ctx.arc(0, 3, 15, .15 * Math.PI, .85 * Math.PI); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  circle(-20, 5, 5, '#ff9c8a', 0); circle(20, 5, 5, '#ff9c8a', 0);
+  ctx.restore();
+  // ابرها
+  const span = W + 260;
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 5; i++) {
+    const x = ((i * 233 - scroll * .08) % span + span) % span - 130;
+    const y = 50 + (i * 97) % Math.max(60, groundY - 300);
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, 7); ctx.arc(x + 25, y - 12, 27, 0, 7); ctx.arc(x + 55, y, 21, 0, 7);
+    ctx.rect(x, y, 55, 20);
+    ctx.fill();
+  }
+}
 
-      const game = {
-        mode: 'menu',
-        w: 720,
-        h: 480,
-        groundY: 384,
-        speed: 310,
-        score: 0,
-        coins: 0,
-        lives: 3,
-        best: savedBest,
-        elapsed: 0,
-        scroll: 0,
-        spawnTimer: 0.9,
-        coinTimer: 0.65,
-        powerTimer: 5.5,
-        jumpBuffer: 0,
-        coyoteTimer: 0,
-        slideTimer: 0,
-        shieldTimer: 0,
-        magnetTimer: 0,
-        boostJumpTimer: 0,
-        invulnTimer: 0,
-        hintTimer: 4.0,
-        hudSyncTimer: 0,
-        player: { x: 110, y: 370, vy: 0, grounded: true, runPhase: 0, visualY: 370 },
-        obstacles: [],
-        collectibles: [],
-        particles: []
-      };
+const SHOPS = [
+  { name: 'نانوایی', wall: '#f6c177', roof: '#c9622f', icon: '🍞' },
+  { name: 'داروخانه', wall: '#e8f7ee', roof: '#2e9e5b', icon: '💊' },
+  { name: 'میوه‌فروشی', wall: '#ffe08a', roof: '#e0483e', icon: '🍎' },
+  { name: 'بانک بازنشستگان', wall: '#cfd8ea', roof: '#3d5a99', icon: '🏦' },
+  { name: 'چایخانه', wall: '#f3b4a6', roof: '#8a4b33', icon: '🫖' }
+];
+function drawTown(scroll) {
+  const unit = 240, off = scroll * .45, first = Math.floor(off / unit);
+  const base = groundY - 26;
+  for (let k = first - 1; k * unit - off < W + unit; k++) {
+    const i = ((k % 5) + 5) % 5, s = SHOPS[i], x = k * unit - off;
+    const h = 150 + (i % 3) * 14, top = base - h;
+    rr(x, top, 180, h, 8, s.wall, 4);
+    rr(x - 6, top - 14, 192, 22, 8, s.roof, 4);
+    rr(x + 10, top + 18, 160, 38, 9, '#fffaf0', 3);
+    text(s.name, x + 90, top + 38, 19, INK, 148);
+    // سایبان راه‌راه
+    for (let j = 0; j < 8; j++) {
+      ctx.fillStyle = j % 2 ? '#fff' : s.roof;
+      ctx.beginPath(); ctx.rect(x + 10 + j * 20, top + 64, 20, 16); ctx.arc(x + 20 + j * 20, top + 80, 10, 0, Math.PI); ctx.fill();
+    }
+    line([x + 10, top + 64, x + 170, top + 64], INK, 3);
+    rr(x + 18, base - 58, 78, 44, 6, '#bfeaff', 3);
+    text(s.icon, x + 57, base - 35, 24);
+    rr(x + 116, base - 62, 44, 62, 6, '#8b5a3c', 3);
+    circle(x + 126, base - 30, 3, '#ffd028', 0);
+    // درخت گرد
+    const tx = x + 210;
+    rr(tx - 7, base - 52, 14, 52, 4, '#8b5a3c', 3);
+    circle(tx, base - 76, 31, '#4cbb55', 4);
+    circle(tx - 9, base - 86, 8, '#7ed67a', 0);
+  }
+}
+function drawGround(scroll) {
+  ctx.fillStyle = '#c9ced8'; ctx.fillRect(0, groundY - 26, W, 34);
+  line([0, groundY - 26, W, groundY - 26], INK, 3);
+  for (let x = -(scroll % 60); x < W; x += 60) line([x, groundY - 26, x - 14, groundY + 8], '#9aa2b1', 2);
+  ctx.fillStyle = '#3b4050'; ctx.fillRect(0, groundY + 8, W, H - groundY);
+  line([0, groundY + 8, W, groundY + 8], INK, 5);
+  ctx.fillStyle = '#ffd028';
+  const ly = groundY + 8 + (H - groundY - 8) / 2;
+  for (let x = -(scroll % 100); x < W; x += 100) ctx.fillRect(x, ly - 4, 52, 8);
+}
 
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        game.w = Math.max(320, rect.width);
-        game.h = Math.max(220, rect.height);
-        canvas.width = Math.round(game.w * dpr);
-        canvas.height = Math.round(game.h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function hourglass(x, y) {
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y - 13); ctx.lineTo(x + 10, y - 13); ctx.lineTo(x - 10, y + 13); ctx.lineTo(x + 10, y + 13); ctx.closePath();
+  ctx.fillStyle = '#ffe9a8'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  line([x - 13, y - 14, x + 13, y - 14], INK, 4);
+  line([x - 13, y + 14, x + 13, y + 14], INK, 4);
+}
 
-        game.groundY = Math.round(game.h * 0.8);
-        game.player.x = Math.max(64, Math.min(135, game.w * 0.16));
-        if (game.player.grounded) {
-          game.player.y = game.groundY;
-          game.player.visualY = game.groundY;
-        }
-      }
+function drawObstacle(o) {
+  const x = o.x, w = o.w;
+  ctx.globalAlpha = o.hit ? .45 : 1;
+  if (o.tall) {
+    const bottom = groundY - 72, top = bottom - 112;
+    for (const cx of [x + 16, x + w - 16]) { ctx.setLineDash([9, 4]); line([cx, -5, cx, top], INK, 5); ctx.setLineDash([]); }
+    rr(x, top, w, 112, 12, '#e7475e', 4);
+    rr(x + 7, top + 7, w - 14, 82, 8, '#fff4e0', 2);
+    hourglass(x + w / 2, top + 27);
+    if (o.name === 'حقوق واریز نشده') {
+      text('حقوق', x + w / 2, top + 55, 17, INK, w - 20);
+      text('واریز نشده', x + w / 2, top + 76, 15, INK, w - 20);
+    } else text(o.name, x + w / 2, top + 66, 23, INK, w - 20);
+    // نوار هشدار لبهٔ پایین
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? INK : '#ffd028'; ctx.fillRect(x + 4 + i * 13, bottom - 16, 13, 11); }
+    rr(x + 13, top - 30, w - 26, 24, 12, '#ffd028', 2.5);
+    text('↓ سر بخور', x + w / 2, top - 17, 13, INK, w - 32);
+  } else {
+    const top = groundY - o.h;
+    if (o.name === 'قبض برق') {
+      rr(x, top, w, o.h, 5, '#fff', 3.5);
+      ctx.fillStyle = '#3aa0f0'; ctx.fillRect(x + 3, top + 3, w - 6, 12);
+      text('⚡', x + w / 2, top + 10, 15, '#ffd028');
+      text(o.name, x + w / 2, top + 30, 15, INK, w - 8);
+      line([x + 12, top + 43, x + w - 12, top + 43], '#9aa2b1', 3);
+    } else if (o.name === 'تورم') {
+      rr(x, top, w, o.h, 20, '#ff5a4f', 3.5);
+      text('▲▲', x + w / 2, top + 13, 14, '#ffe08a');
+      text(o.name, x + w / 2, top + 35, 21, '#fff', w - 8);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x + 4, groundY); ctx.quadraticCurveTo(x - 4, top + 14, x + 26, top + 9);
+      ctx.lineTo(x + 20, top - 2); ctx.lineTo(x + w - 20, top - 2); ctx.lineTo(x + w - 26, top + 9);
+      ctx.quadraticCurveTo(x + w + 4, top + 14, x + w - 4, groundY); ctx.closePath();
+      ctx.fillStyle = '#ffb627'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+      line([x + 25, top + 10, x + w - 25, top + 10], INK, 4);
+      text(o.name, x + w / 2, top + 32, 19, INK, w - 12);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 
-      function syncHud() {
-        hudScore.textContent = Math.floor(game.score);
-        hudCoins.textContent = game.coins;
-        hudLives.textContent = '❤️'.repeat(Math.max(0, game.lives)) || '💔';
-        hudTime.textContent = Math.floor(game.elapsed) + 's';
-      }
+function drawCoin(x, y, phase) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(.75 + .25 * Math.abs(Math.cos(phase)), 1);
+  circle(0, 0, 14, '#ffd028', 3);
+  circle(0, 0, 10, '#ffe67a', 0);
+  ctx.fillStyle = '#9a6400';
+  ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(0, -9); ctx.lineTo(8, -3); ctx.fill();
+  for (const c of [-5, 0, 5]) ctx.fillRect(c - 1.5, -2, 3, 7);
+  ctx.fillRect(-8, 6, 16, 2.5);
+  ctx.restore();
+}
+function drawItem(it) {
+  const y = groundY - it.y;
+  if (it.type === 'coin') return drawCoin(it.x, y, (G.t || 0) * 4 + it.x * .02);
+  const bob = Math.sin((G.t || 0) * 5) * 4;
+  circle(it.x, y + bob, 22, '#fff', 3.5);
+  text({ shield: '🛡️', magnet: '🧲', shoes: '👟' }[it.type], it.x, y + bob + 1, 24);
+}
 
-      function setOverlay(id) {
-        ['startOverlay', 'helpOverlay', 'audioOverlay', 'endOverlay'].forEach(k => {
-          document.getElementById(k).classList.toggle('hidden', k !== id);
-        });
-      }
+/* عمو صابر؛ مبدأ مختصات زیر پاهاست و y منفی یعنی بالاتر */
+const SKIN = '#ffcc99', SHIRT = '#2f7fe0', PANTS = '#3d4663';
+function limb(pts, color, w) { line(pts, INK, w + 6); line(pts, color, w); }
+function head(x, y) {
+  circle(x, y, 19, SKIN);
+  circle(x - 16, y + 2, 7, '#eef0f4', 2);               // موی سفید
+  // کلاه
+  ctx.beginPath(); ctx.arc(x, y - 10, 18, Math.PI, 0); ctx.closePath();
+  ctx.fillStyle = '#7a5230'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  rr(x - 22, y - 13, 50, 7, 3, '#8f6238', 2.5);
+  // عینک
+  circle(x + 3, y - 1, 6, '#d9f3ff', 2.5); circle(x + 17, y - 1, 6, '#d9f3ff', 2.5);
+  line([x + 9, y - 2, x + 11, y - 2, x - 3, y - 2, x - 13, y], INK, 2);
+  circle(x + 4, y - 1, 1.8, INK, 0); circle(x + 17, y - 1, 1.8, INK, 0);
+  circle(x + 20, y + 5, 4.5, '#f5b183', 2);            // دماغ
+  // سبیل سفید
+  ctx.beginPath(); ctx.ellipse(x + 10, y + 11, 11, 4.5, .1, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+}
+function drawHero() {
+  const slide = G.slideT > 0 && G.onGround;
+  const air = G.onGround === false;
+  ctx.save();
+  // سایه
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.ellipse(PX, groundY + 1, Math.max(12, 30 - (G.y || 0) * .08), 6, 0, 0, 7); ctx.fill();
+  ctx.translate(PX, groundY - (G.visualY || 0));
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (G.inv > 0 && Math.floor(G.inv * 12) % 2) ctx.globalAlpha = .4;
+  const shoe = G.shoes > 0 ? '#ff4d5e' : '#5b3a26';
+  const foot = (x, y) => rr(x - 7, y - 10, 20, 10, 5, shoe, 2.5);
+  if (slide) {
+    limb([-4, -18, 20, -14, 34, -10], PANTS, 10); foot(34, -3);
+    limb([-6, -14, 8, -26, 20, -8], PANTS, 10); foot(20, 0);
+    limb([-24, -26, -2, -16], SHIRT, 24);
+    limb([-18, -24, -32, -6], SHIRT, 8); circle(-33, -6, 5, SKIN, 2);
+    ctx.save(); ctx.translate(-22, -40); ctx.scale(.85, .85); head(0, 0); ctx.restore();
+    if ((G.anim | 0) % 2) for (let i = 0; i < 3; i++) line([-42 - i * 5, -4 - i * 8, -60 - i * 7, -4 - i * 8], '#fff', 3);
+  } else {
+    const p = air ? 1.1 : (G.state === 'playing' || G.state === 'paused' ? G.anim : 0);
+    const s = Math.sin(p), c = Math.cos(p), bob = air ? 0 : Math.abs(c) * 3;
+    const leg = (dir) => {
+      const fx = air ? dir * 14 - 4 : dir * s * 20, fy = air ? -14 - (dir > 0 ? 8 : 0) : -Math.max(0, dir * c) * 13;
+      limb([0, -40, fx * .5 + 7, (fy - 40) / 2, fx, fy - 8], PANTS, 10); foot(fx, fy);
+    };
+    const arm = (dir) => {
+      const hx = air ? dir * 22 : -dir * s * 20, hy = air ? -88 : -46 - Math.max(0, -dir * s) * 8;
+      limb([0, -68 - bob, hx * .5 - 5, -55 - bob, hx, hy - bob], SHIRT, 8); circle(hx, hy - bob, 5.5, SKIN, 2);
+    };
+    arm(-1); leg(-1); leg(1);
+    rr(-15, -76 - bob, 30, 40, 12, SHIRT, 3);
+    line([2, -70 - bob, 2, -42 - bob], '#1559a8', 2.5);
+    circle(6, -62 - bob, 2, '#fff', 0); circle(6, -50 - bob, 2, '#fff', 0);
+    head(1, -91 - bob);
+    arm(1);
+  }
+  ctx.globalAlpha = 1;
+  if (G.shield) {
+    ctx.beginPath(); ctx.ellipse(0, slide ? -30 : -56, slide ? 52 : 40, slide ? 38 : 68, 0, 0, 7);
+    ctx.fillStyle = 'rgba(73,184,255,.22)'; ctx.fill(); ctx.strokeStyle = '#1f7ae0'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  if (G.magnet > 0) text('🧲', slide ? 16 : 30, slide ? -64 : -108, 18);
+  ctx.restore();
+}
 
-      function startGame() {
-        AudioEngine.unlock();
-        game.mode = 'playing';
-        game.speed = 310;
-        game.score = 0;
-        game.coins = 0;
-        game.lives = 3;
-        game.elapsed = 0;
-        game.scroll = 0;
-        game.spawnTimer = 0.85;
-        game.coinTimer = 0.5;
-        game.powerTimer = 5.0;
-        game.jumpBuffer = 0;
-        game.coyoteTimer = 0.14;
-        game.slideTimer = 0;
-        game.shieldTimer = 0;
-        game.magnetTimer = 0;
-        game.boostJumpTimer = 0;
-        game.invulnTimer = 0;
-        game.hintTimer = 4.0;
-        game.hudSyncTimer = 0;
-        game.obstacles = [];
-        game.collectibles = [];
-        game.particles = [];
-        game.player.y = game.groundY;
-        game.player.visualY = game.groundY;
-        game.player.vy = 0;
-        game.player.grounded = true;
-        setOverlay(null);
-        syncHud();
-        AudioEngine.play('start');
-        AudioEngine.startBgm();
-      }
+function draw() {
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  const scroll = G.dist || 0;
+  ctx.save();
+  if (G.shake > 0) ctx.translate(rand(-5, 5), rand(-4, 4));
+  drawSky(scroll);
+  drawTown(scroll);
+  drawGround(scroll);
+  (G.obs || []).forEach(drawObstacle);
+  (G.items || []).forEach(drawItem);
+  drawHero();
+  for (const p of G.parts || []) { ctx.fillStyle = p.color; ctx.fillRect(p.x - 3, groundY - p.y - 3, 6, 6); }
+  ctx.restore();
+}
 
-      function requestJump() {
-        AudioEngine.unlock();
-        if (game.mode !== 'playing') return;
-        game.jumpBuffer = 0.18;
-        document.getElementById('jumpBtn').classList.add('active');
-        setTimeout(() => document.getElementById('jumpBtn').classList.remove('active'), 130);
-      }
+/* ---------- HUD (به‌روزرسانی دوره‌ای) ---------- */
+const cache = {};
+function setText(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+function hud() {
+  const t = Math.floor(G.t || 0);
+  setText('hScore', fa(score()));
+  setText('hBest', fa(best));
+  setText('hCoins', fa(G.coins || 0));
+  setText('hHearts', '❤️'.repeat(Math.max(0, G.hearts)) + '🖤'.repeat(3 - Math.max(0, G.hearts)));
+  setText('hTime', fa(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')));
+  const chips = [];
+  if (G.shield) chips.push('🛡️ سپر');
+  if (G.magnet > 0) chips.push('🧲 ' + fa(Math.ceil(G.magnet)));
+  if (G.shoes > 0) chips.push('👟 ' + fa(Math.ceil(G.shoes)));
+  const key = chips.join('|');
+  if (cache.pw !== key) {
+    cache.pw = key;
+    $('powers').replaceChildren(...chips.map(c => { const d = document.createElement('div'); d.className = 'pill'; d.textContent = c; return d; }));
+  }
+}
 
-      function requestSlide(active) {
-        AudioEngine.unlock();
-        const btn = document.getElementById('slideBtn');
-        btn.classList.toggle('active', active);
-        if (game.mode !== 'playing') return;
-        if (active) {
-          game.slideTimer = Math.max(game.slideTimer, 0.65);
-          if (!game.player.grounded && game.player.vy < 520) game.player.vy = 560;
-          AudioEngine.play('slide');
-        }
-      }
+/* ---------- صفحه‌ها و وضعیت ---------- */
+const SCREENS = ['scStart', 'scHelp', 'scSound', 'scShare', 'scPause', 'scOver'];
+let modal = null;
+function render() {
+  const base = { menu: 'scStart', paused: 'scPause', over: 'scOver' }[G.state];
+  const cur = modal || base;
+  SCREENS.forEach(id => $(id).classList.toggle('show', id === cur));
+}
+function openModal(id) {
+  if (G.state === 'playing') G.state = 'paused';
+  releaseAll();
+  modal = id; render();
+}
+function closeModal() { modal = null; render(); }
+function start() {
+  resize(); reset();
+  releaseAll();
+  G.state = 'playing'; modal = null; render(); hud();
+}
+function pause() {
+  if (G.state !== 'playing') return;
+  G.state = 'paused'; releaseAll(); render(); hud();
+}
+function resume() { if (G.state === 'paused') { G.state = 'playing'; modal = null; render(); } }
+function gameOver() {
+  G.state = 'over'; releaseAll(); Audio_.fx('over');
+  const s = score(), isNew = s > best;
+  if (isNew) { best = s; store.set('amoSaber.best', best); }
+  $('overTitle').textContent = isNew ? '🎉 رکورد تازه!' : 'حقوق تموم شد! 😅';
+  $('overScore').textContent = fa(s);
+  $('overInfo').textContent = '🪙 ' + fa(G.coins) + ' سکه  •  ⏱ ' + fa(Math.floor(G.t)) + ' ثانیه  •  🏆 رکورد: ' + fa(best);
+  hud(); render();
+}
 
-      function spawnParticles(x, y, color, count = 8) {
-        for (let i = 0; i < count; i++) {
-          const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-          const sp = 70 + Math.random() * 140;
-          game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.45, color });
-        }
-      }
+/* ---------- اشتراک‌گذاری ---------- */
+const shareBody = () => {
+  const s = Math.max(best, G.state === 'menu' ? 0 : score());
+  return 'من در بازی «عمو صابر؛ حقوقمو نگه دار!» ' + (s ? 'امتیاز ' + fa(s) + ' گرفتم! تو می‌تونی رکوردم رو بزنی؟' : 'شرکت کردم؛ تو هم امتحان کن!') + '\nصبا رسانه \u2066@saba_rasanehh\u2069';
+};
+function openShare() {
+  openModal('scShare');
+  $('shareText').value = shareBody() + '\n' + URL_GAME;
+  $('shareMsg').textContent = 'اگر کپی خودکار کار نکرد، متن را نگه دار و کپی کن.';
+  $('btnNative').style.display = navigator.share ? '' : 'none';
+}
+function legacyCopy() {
+  const t = $('shareText');
+  t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  $('shareMsg').textContent = ok ? '✅ کپی شد!' : 'متن انتخاب شد؛ دستی کپی‌اش کن.';
+}
+$('btnCopy').addEventListener('click', () => {
+  if (navigator.clipboard && window.isSecureContext)
+    navigator.clipboard.writeText($('shareText').value).then(() => { $('shareMsg').textContent = '✅ کپی شد!'; }, legacyCopy);
+  else legacyCopy();
+});
+$('btnNative').addEventListener('click', () => {
+  navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text: shareBody(), url: URL_GAME })
+    .catch(e => { if (e && e.name !== 'AbortError') $('shareMsg').textContent = 'ارسال نشد؛ از دکمهٔ کپی استفاده کن.'; });
+});
 
-      function finishGame() {
-        game.mode = 'over';
-        AudioEngine.stopBgm();
-        const finalScore = Math.floor(game.score);
-        const isRecord = finalScore > game.best;
-        if (isRecord) {
-          game.best = finalScore;
-          AudioEngine.save(game.best);
-          AudioEngine.play('win');
-        } else {
-          AudioEngine.play('hit');
-        }
-        document.getElementById('endBadge').textContent = isRecord ? '🏆 رکورد جدید!' : 'پایان دور';
-        document.getElementById('endTitle').textContent = isRecord ? 'عمو صابر ترکوند!' : 'خسته نباشی عمو صابر!';
-        document.getElementById('endJoke').textContent =
-          isRecord ? 'سلطان حقوق‌بگیرها شدی!' :
-          finalScore >= 450 ? 'دست مریزاد! تورم هم نتونست جلوت رو بگیره!' :
-          finalScore >= 180 ? 'آفرین! چند تا قبض رو جا گذاشتی!' :
-          'عمو صابر! هنوز باید بیشتر تمرین کنی!';
-        document.getElementById('endScore').textContent = finalScore;
-        document.getElementById('endCoins').textContent = game.coins;
-        document.getElementById('endBest').textContent = game.best;
-        setOverlay('endOverlay');
-      }
+/* ---------- صدا: رابط ---------- */
+function soundUI() {
+  $('rMusic').value = snd.music; $('rSfx').value = snd.sfx;
+  $('btnMute').textContent = snd.muted ? '🔊 وصل کردن صدا' : '🔇 قطع همهٔ صداها';
+  $('btnSound').textContent = snd.muted ? '🔇' : '🔊';
+}
+function soundChanged() { Audio_.apply(); store.set('amoSaber.sound', snd); soundUI(); }
+$('rMusic').addEventListener('input', e => { snd.music = +e.target.value; soundChanged(); });
+$('rSfx').addEventListener('input', e => { snd.sfx = +e.target.value; soundChanged(); });
+$('rSfx').addEventListener('change', () => { Audio_.unlock(); Audio_.fx('coin'); });
+$('btnMute').addEventListener('click', () => { snd.muted = !snd.muted; soundChanged(); });
 
-      function update(dt) {
-        if (game.mode !== 'playing') return;
-        game.elapsed += dt;
-        const speedScale = Math.max(0.84, Math.min(1.12, game.w / 720));
-        const effectiveSpeed = Math.min(520, 310 + game.elapsed * 3.8) * speedScale;
-        game.speed = effectiveSpeed;
-        game.scroll += effectiveSpeed * dt;
-        game.score += dt * 16;
+/* ---------- ورودی‌ها ---------- */
+const slideHeld = new Set();
+function releaseAll() {
+  slideHeld.clear();
+  $('btnSlide').classList.remove('on'); $('btnJump').classList.remove('on');
+}
+function bindControl(el, down, up) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    Audio_.unlock();
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    el.classList.add('on'); down();
+  });
+  const end = () => { el.classList.remove('on'); up(); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', end);
+  // کلیک از صفحه‌خوان (بدون رویداد لمس)
+  el.addEventListener('click', e => { if (e.detail === 0) { down(); up(); } });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+bindControl($('btnJump'), requestJump, () => {});
+bindControl($('btnSlide'), () => { slideHeld.add('btn'); requestSlide(); }, () => slideHeld.delete('btn'));
 
-        if (game.hintTimer > 0) game.hintTimer -= dt;
-        if (game.invulnTimer > 0) game.invulnTimer -= dt;
-        if (game.shieldTimer > 0) game.shieldTimer -= dt;
-        if (game.magnetTimer > 0) game.magnetTimer -= dt;
-        if (game.boostJumpTimer > 0) game.boostJumpTimer -= dt;
+const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW'], SLIDE_KEYS = ['ArrowDown', 'KeyS'];
+window.addEventListener('keydown', e => {
+  Audio_.unlock();
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (modal) closeModal(); else if (G.state === 'playing') pause(); else resume();
+    return;
+  }
+  if (G.state !== 'playing') return;        // در پنجره‌ها، صفحه‌کلید رفتار عادی دارد
+  if (JUMP_KEYS.includes(e.code)) { e.preventDefault(); if (!e.repeat) requestJump(); }
+  else if (SLIDE_KEYS.includes(e.code)) { e.preventDefault(); slideHeld.add(e.code); if (!e.repeat) requestSlide(); }
+});
+window.addEventListener('keyup', e => {
+  slideHeld.delete(e.code);
+  if (G.state === 'playing' && e.code === 'Space') e.preventDefault();
+});
 
-        if (game.player.grounded) game.coyoteTimer = 0.14;
-        else game.coyoteTimer = Math.max(0, game.coyoteTimer - dt);
+document.addEventListener('pointerdown', () => Audio_.unlock(), true);
+document.addEventListener('click', () => Audio_.unlock(), true);
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+  const a = b.dataset.act;
+  b.blur();
+  if (a === 'start') start();
+  else if (a === 'help') openModal('scHelp');
+  else if (a === 'back') closeModal();
+  else if (a === 'resume') resume();
+  else if (a === 'share') openShare();
+  else if (a === 'sound') openModal('scSound');
+}));
+const hudButton = (id, fn) => $(id).addEventListener('click', e => { e.currentTarget.blur(); fn(); });
+hudButton('btnPause', () => { if (modal) closeModal(); else if (G.state === 'paused') resume(); else pause(); });
+hudButton('btnSound', () => openModal('scSound'));
+hudButton('btnHelp', () => openModal('scHelp'));
+hudButton('btnShare', openShare);
 
-        if (game.jumpBuffer > 0) {
-          game.jumpBuffer -= dt;
-          if (game.coyoteTimer > 0) {
-            game.player.vy = game.boostJumpTimer > 0 ? -760 : -655;
-            game.player.grounded = false;
-            game.coyoteTimer = 0;
-            game.jumpBuffer = 0;
-            game.slideTimer = 0;
-            AudioEngine.play('jump');
-            spawnParticles(game.player.x, game.groundY, '#fef08a', 6);
-          }
-        }
+window.addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pause(); if (Audio_.ctx) Audio_.ctx.suspend(); }
+  else if (Audio_.ctx) Audio_.ctx.resume().catch(() => {});
+});
 
-        if (game.slideTimer > 0) game.slideTimer = Math.max(0, game.slideTimer - dt);
-
-        game.player.vy += 1620 * dt;
-        game.player.y += game.player.vy * dt;
-        if (game.player.y >= game.groundY) {
-          game.player.y = game.groundY;
-          game.player.vy = 0;
-          game.player.grounded = true;
-        }
-        game.player.visualY += (game.player.y - game.player.visualY) * Math.min(1, dt * 28);
-        game.player.runPhase += dt * (effectiveSpeed / 30);
-
-        game.spawnTimer -= dt;
-        const lastObs = game.obstacles[game.obstacles.length - 1];
-        const minObstacleGap = effectiveSpeed * 1.18;
-        const farEnough = !lastObs || (game.w - (lastObs.x + lastObs.w)) >= minObstacleGap * 0.48;
-
-        if (game.spawnTimer <= 0 && farEnough) {
-          const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
-          const isTall = !!tpl.tall;
-          const spawnX = Math.max(game.w + 45, lastObs ? lastObs.x + lastObs.w + minObstacleGap : game.w + 45);
-          game.obstacles.push({
-            x: spawnX,
-            w: isTall ? 66 : 54,
-            h: isTall ? 74 : 46,
-            y: isTall ? game.groundY - 128 : game.groundY,
-            tall: isTall,
-            label: tpl.label,
-            color: tpl.color
-          });
-          game.spawnTimer = Math.max(1.08, 1.82 - game.elapsed * 0.013) + Math.random() * 0.4;
-        }
-
-        game.coinTimer -= dt;
-        if (game.coinTimer <= 0) {
-          const laneY = Math.random() < 0.5 ? game.groundY - 40 : game.groundY - 115;
-          game.collectibles.push({ kind: 'coin', x: game.w + 30, y: laneY, r: 16 });
-          game.coinTimer = 0.65 + Math.random() * 0.45;
-        }
-
-        game.powerTimer -= dt;
-        if (game.powerTimer <= 0) {
-          const kinds = ['magnet', 'shield', 'jump'];
-          game.collectibles.push({
-            kind: kinds[Math.floor(Math.random() * kinds.length)],
-            x: game.w + 30,
-            y: game.groundY - 95,
-            r: 20
-          });
-          game.powerTimer = 9 + Math.random() * 4;
-        }
-
-        const pSliding = game.slideTimer > 0 && game.player.grounded;
-        const pTop = game.player.y - (pSliding ? 34 : 64);
-        const pBottom = game.player.y - (pSliding ? 4 : 6);
-        const pLeft = game.player.x - 16;
-        const pRight = game.player.x + 16;
-
-        for (let i = game.obstacles.length - 1; i >= 0; i--) {
-          const o = game.obstacles[i];
-          o.x -= effectiveSpeed * dt;
-          const oTop = o.tall ? o.y : o.y - o.h;
-          const oBottom = o.tall ? o.y + o.h : o.y;
-          const padX = Math.min(12, o.w * 0.2);
-          const padTop = o.tall ? 10 : 8;
-          const padBottom = o.tall ? 6 : 10;
-          const hit =
-            pRight > o.x + padX &&
-            pLeft < o.x + o.w - padX &&
-            pBottom > oTop + padTop &&
-            pTop < oBottom - padBottom;
-
-          if (hit && game.invulnTimer <= 0) {
-            if (game.shieldTimer > 0) {
-              game.shieldTimer = 0;
-              game.invulnTimer = 0.8;
-              spawnParticles(o.x + o.w / 2, oBottom - 20, '#38bdf8', 12);
-              game.obstacles.splice(i, 1);
-              AudioEngine.play('power');
-              continue;
-            } else {
-              game.lives -= 1;
-              game.invulnTimer = 1.3;
-              spawnParticles(game.player.x, pTop + 20, '#ef4444', 12);
-              game.obstacles.splice(i, 1);
-              AudioEngine.play('hit');
-              if (game.lives <= 0) {
-                syncHud();
-                finishGame();
-                return;
-              }
-            }
-          }
-          if (o.x + o.w < -80) game.obstacles.splice(i, 1);
-        }
-
-        for (let i = game.collectibles.length - 1; i >= 0; i--) {
-          const c = game.collectibles[i];
-          if (game.magnetTimer > 0 && c.kind === 'coin') {
-            c.x += (game.player.x - c.x) * Math.min(1, dt * 8);
-            c.y += ((pTop + pBottom) / 2 - c.y) * Math.min(1, dt * 8);
-          } else {
-            c.x -= effectiveSpeed * dt;
-          }
-
-          const dx = c.x - game.player.x;
-          const dy = c.y - (pTop + pBottom) / 2;
-          const rr = c.r + 28;
-          if (dx * dx + dy * dy <= rr * rr) {
-            if (c.kind === 'coin') {
-              game.coins += 1;
-              game.score += 25;
-              spawnParticles(c.x, c.y, '#facc15', 7);
-              AudioEngine.play('coin');
-            } else if (c.kind === 'shield') {
-              game.shieldTimer = 10;
-              showToast('🛡️ سپر فعال شد!');
-              AudioEngine.play('power');
-            } else if (c.kind === 'magnet') {
-              game.magnetTimer = 9;
-              showToast('🧲 آهنربای سکه فعال شد!');
-              AudioEngine.play('power');
-            } else if (c.kind === 'jump') {
-              game.boostJumpTimer = 9;
-              showToast('👟 پرش فوق‌العاده فعال شد!');
-              AudioEngine.play('power');
-            }
-            game.collectibles.splice(i, 1);
-            continue;
-          }
-          if (c.x < -60) game.collectibles.splice(i, 1);
-        }
-
-        for (let i = game.particles.length - 1; i >= 0; i--) {
-          const pt = game.particles[i];
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          pt.vy += 420 * dt;
-          pt.life -= dt;
-          if (pt.life <= 0) game.particles.splice(i, 1);
-        }
-
-        game.hudSyncTimer += dt;
-        if (game.hudSyncTimer >= 0.1) {
-          game.hudSyncTimer = 0;
-          syncHud();
-        }
-      }
-
-      function draw() {
-        const sky = ctx.createLinearGradient(0, 0, 0, game.groundY);
-        sky.addColorStop(0, '#0f172a');
-        sky.addColorStop(0.6, '#1e293b');
-        sky.addColorStop(1, '#334155');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, game.w, game.h);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        for (let i = 0; i < 6; i++) {
-          const bx = ((i * 220 - game.scroll * 0.16) % (game.w + 260) + (game.w + 260)) % (game.w + 260) - 120;
-          const bh = 65 + (i % 3) * 35;
-          ctx.fillRect(bx, game.groundY - bh, 90, bh);
-        }
-
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, game.groundY, game.w, game.h - game.groundY);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(0, game.groundY, game.w, 4);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        for (let x = -(game.scroll % 48); x < game.w; x += 48) {
-          ctx.fillRect(x, game.groundY + 18, 24, 4);
-        }
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (const o of game.obstacles) {
-          const top = o.tall ? o.y : o.y - o.h;
-          ctx.fillStyle = o.color;
-          ctx.beginPath();
-          ctx.roundRect(o.x, top, o.w, o.h, 10);
-          ctx.fill();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 13px Vazirmatn, Tahoma';
-          ctx.fillText(o.label, o.x + o.w / 2, top + o.h / 2);
-        }
-
-        for (const c of game.collectibles) {
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-          ctx.fillStyle = c.kind === 'coin' ? '#facc15' : c.kind === 'magnet' ? '#fb7185' : c.kind === 'shield' ? '#38bdf8' : '#4ade80';
-          ctx.fill();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.font = '16px sans-serif';
-          ctx.fillText(c.kind === 'coin' ? '🪙' : c.kind === 'magnet' ? '🧲' : c.kind === 'shield' ? '🛡️' : '👟', c.x, c.y + 1);
-        }
-
-        if (game.invulnTimer <= 0 || Math.floor(game.invulnTimer * 14) % 2 === 0) {
-          const p = game.player;
-          const py = p.visualY;
-          const sliding = game.slideTimer > 0 && p.grounded;
-          const bodyH = sliding ? 38 : 66;
-          const legSwing = sliding ? 0 : Math.sin(p.runPhase) * 11;
-
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 8;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p.x - 10, py - 18);
-          ctx.lineTo(p.x - 12 + legSwing, py);
-          ctx.moveTo(p.x + 10, py - 18);
-          ctx.lineTo(p.x + 12 - legSwing, py);
-          ctx.stroke();
-
-          ctx.fillStyle = '#0f766e';
-          ctx.beginPath();
-          ctx.roundRect(p.x - 22, py - bodyH, 44, bodyH - 12, 12);
-          ctx.fill();
-
-          const hy = py - bodyH - 12;
-          ctx.fillStyle = '#fed7aa';
-          ctx.beginPath();
-          ctx.arc(p.x, hy, 20, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.beginPath();
-          ctx.arc(p.x, hy - 11, 16, Math.PI, Math.PI * 2);
-          ctx.fill();
-          ctx.fillRect(p.x - 14, hy + 4, 28, 6);
-
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(p.x - 14, hy - 5, 11, 10);
-          ctx.strokeRect(p.x + 3, hy - 5, 11, 10);
-
-          if (game.shieldTimer > 0) {
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(p.x, py - bodyH / 2, 46, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-
-        for (const pt of game.particles) {
-          ctx.globalAlpha = Math.max(0, pt.life * 2);
-          ctx.fillStyle = pt.color;
-          ctx.fillRect(pt.x - 4, pt.y - 4, 8, 8);
-        }
-        ctx.globalAlpha = 1;
-
-        if (game.mode === 'playing' && game.hintTimer > 0) {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-          ctx.beginPath();
-          ctx.roundRect(game.w * 0.5 - 165, 14, 330, 42, 12);
-          ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 14px Vazirmatn, Tahoma';
-          ctx.fillText('چپ: سر خوردن ⬇️  |  راست: پرش ⬆️', game.w * 0.5, 35);
-        }
-      }
-
-      let lastTime = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.033, (now - lastTime) / 1000);
-        lastTime = now;
-        if (!document.hidden) {
-          update(dt);
-          draw();
-        }
-        requestAnimationFrame(loop);
-      }
-
-      window.addEventListener('resize', resize);
-
-      document.getElementById('btnStart').addEventListener('click', startGame);
-      document.getElementById('btnRetry').addEventListener('click', startGame);
-
-      document.getElementById('btnHelp').addEventListener('click', () => setOverlay('helpOverlay'));
-      document.getElementById('btnOpenHelp').addEventListener('click', () => setOverlay('helpOverlay'));
-      document.getElementById('btnCloseHelp').addEventListener('click', () => setOverlay(game.mode === 'playing' ? null : 'startOverlay'));
-
-      const bgmVol = document.getElementById('bgmVol');
-      const sfxVol = document.getElementById('sfxVol');
-      document.getElementById('btnAudio').addEventListener('click', () => {
-        bgmVol.value = Math.round(AudioEngine.state.bgmVol * 100);
-        sfxVol.value = Math.round(AudioEngine.state.sfxVol * 100);
-        setOverlay('audioOverlay');
-      });
-      bgmVol.addEventListener('input', () => { AudioEngine.state.bgmVol = bgmVol.value / 100; });
-      sfxVol.addEventListener('input', () => { AudioEngine.state.sfxVol = sfxVol.value / 100; });
-      document.getElementById('btnMuteToggle').addEventListener('click', () => {
-        AudioEngine.state.muted = !AudioEngine.state.muted;
-        showToast(AudioEngine.state.muted ? 'صدا قطع شد' : 'صدا وصل شد');
-      });
-      document.getElementById('btnCloseAudio').addEventListener('click', () => {
-        AudioEngine.save(game.best);
-        setOverlay(game.mode === 'playing' ? null : 'startOverlay');
-      });
-
-      async function shareGame(includeScore = false) {
-        const text = includeScore
-          ? `من در بازی عمو صابر رکورد ${Math.floor(game.score)} را ثبت کردم!\nتو می‌تونی رکوردم رو بشکنی؟\nتهیه‌کننده: صبا رسانه @saba_rasanehh\n${GAME_URL}`
-          : `بازی «عمو صابر؛ حقوقمو نگه دار!» از صبا رسانه @saba_rasanehh\n${GAME_URL}`;
-
-        try {
-          if (navigator.share) {
-            await navigator.share({ title: 'عمو صابر؛ حقوقمو نگه دار!', text, url: GAME_URL });
-            return;
-          }
-        } catch {}
-
-        try {
-          await navigator.clipboard.writeText(GAME_URL);
-          showToast('لینک بازی کپی شد!');
-        } catch {
-          const box = document.getElementById('shareFallback');
-          const inp = document.getElementById('shareLinkInput');
-          box.classList.remove('hidden');
-          inp.value = GAME_URL;
-          inp.focus();
-          inp.select();
-          showToast('لینک را از کادر کپی کنید');
-        }
-      }
-
-      document.getElementById('btnShare').addEventListener('click', () => shareGame(false));
-      document.getElementById('btnShareEnd').addEventListener('click', () => shareGame(true));
-      document.getElementById('btnCopyInput').addEventListener('click', async () => {
-        const inp = document.getElementById('shareLinkInput');
-        try { await navigator.clipboard.writeText(inp.value); showToast('کپی شد!'); } catch {}
-      });
-
-      const jumpBtn = document.getElementById('jumpBtn');
-      const slideBtn = document.getElementById('slideBtn');
-
-      jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); requestJump(); });
-      slideBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); requestSlide(true); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-        slideBtn.addEventListener(ev, () => requestSlide(false));
-      });
-
-      stageWrap.addEventListener('pointerdown', (e) => {
-        if (game.mode !== 'playing') return;
-        if (e.target.closest('.overlay')) return;
-        const rect = stageWrap.getBoundingClientRect();
-        const relX = (e.clientX - rect.left) / rect.width;
-        if (relX >= 0.5) requestJump();
-        else requestSlide(true);
-      });
-
-      window.addEventListener('pointerup', () => requestSlide(false));
-      window.addEventListener('pointercancel', () => requestSlide(false));
-
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-          e.preventDefault();
-          requestJump();
-        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-          e.preventDefault();
-          requestSlide(true);
-        }
-      });
-
-      window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') requestSlide(false);
-      });
-
-      AudioEngine.load();
-      resize();
-      syncHud();
-      requestAnimationFrame(loop);
-    })();
-  </script>
+/* ---------- حلقهٔ اصلی ---------- */
+let last = 0, hudAcc = 0;
+function frame(now) {
+  const dt = Math.min(.033, Math.max(0, (now - last) / 1000));
+  last = now;
+  if (G.state === 'playing') {
+    update(dt);
+    hudAcc += dt;
+    if (hudAcc >= .15) { hudAcc = 0; hud(); }
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+resize(); reset(); soundUI(); hud(); render();
+requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+/*TEST*/
+})();
+</script>
 </body>
 </html>
